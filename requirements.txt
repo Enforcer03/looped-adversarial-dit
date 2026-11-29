@@ -1,0 +1,13 @@
+# Core (shared by local tests and Modal/A100 runs)
+torch>=2.4
+torchvision
+transformers>=4.44,<5   # Looped-DiT: 5.x tokenizes differently from the trained models
+sentencepiece
+safetensors
+huggingface_hub
+numpy
+pandas
+pillow
+pyyaml
+lpips                    # AlexNet LPIPS (weights fetched on first real use, never in tests)
+pytest
