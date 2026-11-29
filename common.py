@@ -128,3 +128,33 @@ def fake_dataset(n: int = 4, image_size: int = 32, text_len: int = 8, text_dim: 
 def batches(n: int, bs: int):
     for i in range(0, n, bs):
         yield list(range(i, min(i + bs, n)))
+
+
+# ---------------------------------------------------------------------------
+# Experiment-script plumbing shared by every branch
+# ---------------------------------------------------------------------------
+
+TINY_MODEL = {"b16": "tiny", "b32": "tiny", "minit2i-b16": "tiny-stacked", "tiny": "tiny", "tiny-stacked": "tiny-stacked"}
+
+
+def add_common_args(ap) -> None:
+    ap.add_argument("--limit", type=int, default=None, help="first N samples (smoke: 10)")
+    ap.add_argument("--bs", type=int, default=4, help="images per batch")
+    ap.add_argument("--data", default=None, help="dataset .pt (default: $LADV_DATA/coco200.pt)")
+    ap.add_argument("--device", default="auto")
+    ap.add_argument("--tiny", action="store_true", help="random tiny models + synthetic data on CPU (tests)")
+    ap.add_argument("--out", default=None, help="results root (default: $LADV_RESULTS)")
+
+
+def get_data(args) -> dict:
+    if args.tiny:
+        return fake_dataset(args.limit or 4, image_size=32, text_len=8, text_dim=16, n_qual=2)
+    return load_dataset(args.data, args.limit)
+
+
+def model_name(name: str, tiny: bool) -> str:
+    return TINY_MODEL[name] if tiny else name
+
+
+def parse_list(s: str, typ=float) -> list:
+    return [typ(v) for v in str(s).split(",") if v != ""]
