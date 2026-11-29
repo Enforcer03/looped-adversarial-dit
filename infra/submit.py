@@ -1,6 +1,8 @@
 """Fire-and-forget jobs on the deployed app; results land on the `looped-adv` volume.
 
-    modal deploy infra/modal_app.py                                   # once, and after code changes
+`run` tests, then redeploys the working tree, then spawns, so the git SHA recorded in config.json is
+the code that actually runs (a stale `modal deploy` would otherwise run old code under a new SHA).
+
     python infra/submit.py run exp1-smoke --gpu A100-80GB -- exp1_velocity_amp.py --model b32 --limit 10
     python infra/submit.py status                                     # RUNNING / DONE (+wall, cost)
     python infra/submit.py pull exp1-velocity-amp                     # modal volume get -> ./results/
@@ -29,9 +31,15 @@ def _jobs() -> list[dict]:
     return json.loads(JOBS.read_text()) if JOBS.exists() else []
 
 
+def deploy() -> None:
+    """Upload the current working tree as the deployed app (image layers are cached, so this is quick)."""
+    subprocess.run([sys.executable, "-m", "modal", "deploy", str(ROOT / "infra" / "modal_app.py")], cwd=ROOT, check=True)
+
+
 def run(name: str, gpu: str, script_args: list[str]) -> None:
     guard()
-    env = git_env()
+    env = git_env()  # taken right before deploy: describes exactly the tree that gets uploaded
+    deploy()
     if env["LADV_GIT_DIRTY"] == "True":
         print("warning: uncommitted changes; config.json will record git_dirty=True")
     call = modal.Function.from_name(APP_NAME, "gpu_task").with_options(gpu=gpu).spawn(script_args[0], script_args[1:], env)

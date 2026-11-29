@@ -22,3 +22,13 @@ def test_preprocess_center_crops_to_512():
     img = Image.new("RGB", (640, 427), (255, 0, 0))
     x = prepare_data.preprocess(img)
     assert x.shape == (3, 512, 512) and x.dtype == torch.uint8 and x[0].float().mean() > 250
+
+
+def test_load_dataset_limit_trims_qual_ids(tmp_path):
+    import common
+
+    d = common.fake_dataset(8, n_qual=6)
+    torch.save(d, tmp_path / "d.pt")
+    lim = common.load_dataset(tmp_path / "d.pt", limit=3)
+    assert len(lim["ids"]) == 3 and lim["qual_ids"] == d["ids"][:3]
+    assert common.load_dataset(tmp_path / "d.pt")["qual_ids"] == d["qual_ids"]

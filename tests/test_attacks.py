@@ -54,6 +54,34 @@ def test_spectral_norm_matches_svd_for_linear_maps():
     assert torch.all(attacks.spectral_norm(lambda a: (a @ W.T,), (x,), iters=5) <= s_true * (1 + 1e-4))
 
 
+def test_spectral_norm_is_batch_invariant_and_trace_is_monotone():
+    torch.manual_seed(0)
+    W = torch.randn(12, 12)
+    x = torch.randn(3, 12)
+    f = lambda a: (torch.tanh(a @ W.T),)  # noqa: E731  (input-dependent Jacobian, so samples differ)
+    a = attacks.spectral_norm(f, (x,), iters=3, sample_ids=[7, 8, 9])
+    b = attacks.spectral_norm(f, (x[1:],), iters=3, sample_ids=[8, 9])
+    assert torch.allclose(a[1:], b)  # same sample, different batch -> same estimate
+    s, tr = attacks.spectral_norm(lambda z: (z @ W.T,), (x,), iters=10, sample_ids=[1, 2, 3], return_trace=True)
+    assert tr.shape == (3, 11) and torch.equal(tr[:, -1], s)
+    assert torch.all(tr[:, 1:] >= tr[:, :-1] * (1 - 1e-5))  # power iteration on J^T J never decreases
+
+
+def test_spectral_norm_converges_on_tiny_core_to_exact_jacobian_norm():
+    m = models.load("tiny")
+    d = common.fake_dataset(1, **models.TINY_DATA)
+    img, txt = m.loop_states(common.to_model_range(d["images"]), d["embeds"], d["masks"], 2)[1]
+    ni = img[0].numel()
+
+    def flat(z):
+        oi, ot = m.core_fn(z[:ni].view_as(img), z[ni:].view_as(txt))
+        return torch.cat([oi.flatten(), ot.flatten()])
+
+    J = torch.autograd.functional.jacobian(flat, torch.cat([img.flatten(), txt.flatten()]))
+    est = attacks.spectral_norm(m.core_fn, (img, txt), iters=100, sample_ids=d["ids"])
+    assert torch.allclose(est, torch.linalg.matrix_norm(J, 2), rtol=1e-3)
+
+
 def test_spectral_norm_on_tiny_core_is_finite():
     m = models.load("tiny")
     d = common.fake_dataset(2, **models.TINY_DATA)
