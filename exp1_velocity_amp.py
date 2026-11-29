@@ -11,7 +11,11 @@ Per (sample, model, L, t, eps): x_t = t x1 + (1-t) 2n with fixed n; PGD (20 step
   gamma_max, gamma_final          over gamma(l) = ||h_l(x_t+d) - h_l(x_t)|| / ||d||, l over all block applications
   spectral_norm_est, sn_loop{r}   ||J_F|| of the 5-block core at the clean state entering loop r
                                   (estimate = mean over loops; the stacked model has one pass through the
-                                  same block span blocks[6:11]). Computed once per (sample, L, t), fp32.
+                                  same block span blocks[6:11]). Computed once per (sample, L, t), fp32,
+                                  by --spectral-iters (20) power iterations from a per-sample seeded start.
+  spectral_norm_est5              the same estimate after 5 iterations (the brief's setting; it is a lower
+                                  bound and can be ~10% low), for comparison
+  spectral_rel_change             max over loops of (s_last - s_prev) / s_last: ~0 means the iteration settled
 Tensors: tensors/gamma_parts/*.npz (merged into tensors/gamma.npz at exit) and, at t=0.5 and
 eps in --save-delta-eps, tensors/deltas/<model>_L<L>_eps<k>/<sample_id>.pt (fp16) for Exp 2.
 """
@@ -61,11 +65,15 @@ def run_model(args, lg: RunLogger, name: str, data: dict, dev) -> None:
                 with torch.no_grad(), common.autocast(dev):
                     v_clean, h_clean = m.predict_velocity(x_t, t, text, mask, L, return_hidden=True)
                 h_clean = [h.float() for h in h_clean]
-                sn = torch.full((len(ids), 0), float("nan"))
+                sn = sn5 = sn_rel = torch.full((len(ids), 0), float("nan"))
                 if args.spectral_iters > 0:  # fp32, outside autocast; once per (L, t), reused for every eps
                     states = m.loop_states(x_t, text, mask, L)
-                    sn = torch.stack([attacks.spectral_norm(m.core_fn, tuple(s.float() for s in st), args.spectral_iters)
-                                      for st in states], dim=1).cpu()  # [B, n_loops]  # fmt: skip
+                    out = [attacks.spectral_norm(m.core_fn, tuple(s.float() for s in st), args.spectral_iters,
+                                                 sample_ids=ids, return_trace=True) for st in states]  # fmt: skip
+                    sn = torch.stack([o[0] for o in out], dim=1).cpu()  # [B, n_loops]
+                    tr = torch.stack([o[1] for o in out], dim=1).cpu()  # [B, n_loops, iters + 1]; tr[..., k] = ||J u_k||
+                    sn5 = tr[..., 5] if args.spectral_iters >= 5 else torch.full_like(sn, float("nan"))
+                    sn_rel = (tr[..., -1] - tr[..., -2]) / tr[..., -1].clamp_min(1e-12)
                 for e in todo:
                     t0 = time.time()
                     if dev.type == "cuda":
@@ -103,6 +111,8 @@ def run_model(args, lg: RunLogger, name: str, data: dict, dev) -> None:
                                "linf_norm": d[j].abs().max(), "l2_norm": d_l2[j], "vel_mse": vel_mse[j],
                                "vel_cos_sim": vel_cos[j], "x0_mse": x0_mse[j], "trivial_mse": trivial_mse[j], "gamma_max": gamma[j].max(), "gamma_final": gamma[j, -1],
                                "spectral_norm_est": sn[j].mean() if sn.shape[1] else None,
+                               "spectral_norm_est5": sn5[j].mean() if sn.shape[1] else None,
+                               "spectral_rel_change": sn_rel[j].max() if sn.shape[1] else None,
                                "elapsed_sec": el, "peak_vram_gb": vram}  # fmt: skip
                         row.update({f"sn_loop{r + 1}": sn[j, r] for r in range(sn.shape[1])})
                         rows.append(row)
@@ -151,7 +161,8 @@ def main() -> None:
     ap.add_argument("--ts", default="0.2,0.5,0.8")
     ap.add_argument("--eps", default="2,4,8", help="in 1/255 units of the [0,1] pixel scale")
     ap.add_argument("--steps", type=int, default=20)
-    ap.add_argument("--spectral-iters", type=int, default=5, help="0 disables the JVP power iteration")
+    ap.add_argument("--spectral-iters", type=int, default=20,
+                    help="power iterations for ||J_F|| (0 disables; 5 underestimates, see docs/METHOD.md)")
     ap.add_argument("--save-delta-eps", default="4", help="eps values (1/255) whose t=0.5 deltas are saved for Exp 2")
     ap.add_argument("--no-random-start", action="store_true", help="debug only: PGD cannot leave d=0 on this loss")
     args = ap.parse_args()

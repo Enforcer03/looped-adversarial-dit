@@ -7,7 +7,7 @@ import pandas as pd
 import common
 
 ARGS = ["--tiny", "--limit", "3", "--bs", "2", "--models", "b16,minit2i-b16", "--loops", "1,3",
-        "--ts", "0.5,0.8", "--eps", "4,8", "--steps", "3", "--spectral-iters", "2", "--device", "cpu"]
+        "--ts", "0.5,0.8", "--eps", "4,8", "--steps", "3", "--spectral-iters", "6", "--device", "cpu"]
 
 
 def _run(out):
@@ -39,6 +39,9 @@ def test_exp1_end_to_end_and_resume(tmp_path):
     # spectral norm does not depend on eps (computed once per sample, L, t)
     g = df[df.model_name == "tiny"].groupby(["sample_id", "loops_src", "t"]).spectral_norm_est.nunique()
     assert g.eq(1).all()
+    # power iteration only climbs: the 5-iteration value is a lower bound of the final one
+    assert (df.spectral_norm_est5 <= df.spectral_norm_est * (1 + 1e-5)).all()
+    assert np.isfinite(df.spectral_rel_change).all() and (df.spectral_rel_change >= -1e-5).all()
     # tensors
     z = np.load(run / "tensors" / "gamma.npz")
     assert z["tiny_L3_t0.5_eps4/gamma"].shape == (3, 10) and z["tiny-stacked_Lna_t0.8_eps8/gamma"].shape == (3, 6)

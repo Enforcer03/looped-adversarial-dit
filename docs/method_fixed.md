@@ -43,8 +43,9 @@ $$e_{r+1} \approx J_F(h_r) e_r, \quad J_F = \frac{\partial F}{\partial h}$$
 * **H1 (Amplification):** If $\|J_F\|_2 > 1$, the error grows roughly as $\|J_F\|_2^r$. More loops make the model more fragile.
 * **H2 (Contraction / Self-Correction):** If $\|J_F\|_2 < 1$, each loop shrinks the error. Deep supervision pushes toward this because every loop must refine the previous prediction.
 
-**Measuring $\|J_F\|_2$ (spectral norm).** Run 5 steps of power iteration on $J^\top J$ without materializing $J$:
-$$u \leftarrow \frac{J^\top J u}{\|J^\top J u\|_2} \quad (5 \text{ times}), \qquad \sigma_{\max} \approx \|J u\|_2$$
+**Measuring $\|J_F\|_2$ (spectral norm).** Run 20 steps of power iteration on $J^\top J$ without materializing $J$:
+$$u \leftarrow \frac{J^\top J u}{\|J^\top J u\|_2} \quad (20 \text{ times}), \qquad \sigma_{\max} \approx \|J u\|_2$$
+Power iteration approaches $\sigma_{\max}$ from below, and 5 steps can be ~10% low (biasing toward H2), so the 5-step value (`spectral_norm_est5`) and the relative change over the last step (`spectral_rel_change`) are logged alongside. The start vector is seeded per sample id.
 Compute $J u$ via `torch.func.jvp` and $J^\top(\cdot)$ via `torch.func.vjp` at the input of every loop $r$.
 
 ---
