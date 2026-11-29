@@ -5,7 +5,7 @@ Zero-training audit of `MiniT2I` B/16 (stacked) vs `sensenova/Looped-DiT-B16` (l
 ```bash
 uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -r requirements.txt modal
 .venv/bin/python -m pytest                     # CPU-only, tiny random models, no downloads (~seconds)
-modal deploy infra/modal_app.py                # GPU runs (guarded by the test suite)
+python infra/submit.py run <name> -- <script> ...  # tests, redeploys the tree, then runs on GPU
 python infra/submit.py run data -- prepare_data.py
 python infra/submit.py run check-b32 -- models.py --check --model b32 --limit 2
 ```

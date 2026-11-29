@@ -119,6 +119,9 @@ class Wrapped:
     # -- forward --------------------------------------------------------------
     def x0(self, x, text, mask, loops=None, exits=()):
         """Clean-image prediction (fp32). With exits, returns (final, {r: x0 after r loops})."""
+        if exits and self._hooks_out is not None:
+            raise ValueError("capture() with exits would also record the post-blocks of every exit decode; "
+                             "capture one depth at a time")  # fmt: skip
         dtype = next(self.net.parameters()).dtype
         return self.net(x.to(dtype), text.to(dtype), mask, num_loops=self._L(loops), exit_loops=tuple(exits))
 
@@ -263,9 +266,11 @@ def check(args) -> None:
         assert len(hs) == m.depth(L), (len(hs), m.depth(L))
         print(f"  L={L}: v {tuple(v.shape)} finite={bool(torch.isfinite(v).all())} | {len(hs)} hidden x {tuple(hs[0].shape)} "
               f"| x0-vs-x1 mse at t=0.5: {mse:.4f}")  # fmt: skip
+    # ||v(x_t + d)||^2 at the trained depth: a change-from-clean loss would have an exactly zero
+    # gradient at d = 0 (the reason PGD needs a random start), so it could not show grads flow.
     delta = torch.zeros_like(x_t, requires_grad=True)
     with common.autocast(dev):
-        loss = (m.predict_velocity(x_t + delta, t, text, mask) - v.detach()).pow(2).sum()
+        loss = m.predict_velocity(x_t + delta, t, text, mask).pow(2).sum()
     (g,) = torch.autograd.grad(loss, delta)
     print(f"  input grad finite={bool(torch.isfinite(g).all())} |g|={g.norm():.3e}; peak VRAM {common.peak_vram_gb(dev):.2f} GB")
     if args.steps:
