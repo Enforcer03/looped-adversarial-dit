@@ -35,7 +35,8 @@ $$e_{r+1} \approx J_F(h_r)\, e_r, \qquad J_F = \frac{\partial F}{\partial h}.$$
 - **H2 (contraction / self-correction):** if $\|J_F\|_2 < 1$, each loop shrinks the error. Deep supervision pushes toward this because every loop must "fix" the previous guess.
 
 **Measuring $\|J_F\|_2$ (the spectral norm).** Use power iteration on $J^\top J$ without ever building $J$:
-$$u \leftarrow \frac{J^\top J u}{\|J^\top J u\|}\ \ (5\text{ times}),\qquad \sigma_{\max} \approx \|J u\|.$$
+$$u \leftarrow \frac{J^\top J u}{\|J^\top J u\|}\ \ (20\text{ times}),\qquad \sigma_{\max} \approx \|J u\|.$$
+Power iteration approaches $\sigma_{\max}$ from below, so stopping early understates it. On the tiny test model, 5 iterations came out up to ~11% low, which would tilt a reading toward H2. So 20 is the default, and the estimate after 5 iterations plus the relative change over the last iteration are logged as well. The start vector $u_0$ is drawn per sample from (seed, sample id), so it does not depend on batching.
 $Ju$ comes from `torch.func.jvp` and $J^\top(\cdot)$ from `vjp`. This is computed at the input of every loop $r$.
 
 ## 3. The attacker

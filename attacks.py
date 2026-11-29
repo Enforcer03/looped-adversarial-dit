@@ -92,25 +92,36 @@ def _bscale(a: tuple, s: torch.Tensor) -> tuple:
     return tuple(x * s.view(-1, *[1] * (x.ndim - 1)).to(x.dtype) for x in a)
 
 
-def spectral_norm(f: Callable, primals: tuple, iters: int = 5, seed: int = common.SEED) -> torch.Tensor:
+def spectral_norm(f: Callable, primals: tuple, iters: int = 20, sample_ids=None, seed: int = common.SEED,
+                  return_trace: bool = False):  # fmt: skip
     """Per-sample estimate of ||J_f(primals)||_2 (f maps a tuple of [B, ...] tensors to a tuple).
 
     Samples never interact inside f (no batch norm), so J is block-diagonal over the batch and every
     norm/dot product here is taken per sample. Jv uses torch.func.jvp, J^T u uses torch.func.vjp. The
     math SDPA backend is forced because fused attention kernels lack forward-mode AD. Runs in the
     dtype of `primals` (call outside autocast, fp32, for a clean estimate).
+
+    Power iteration only ever underestimates, and 5 iterations can be ~10% low, which biases a
+    "sigma < 1" reading; hence the default of 20. The start vector is drawn per sample from
+    (seed, sample_id), so a sample's estimate does not depend on what else is in the batch (pass
+    `sample_ids`; the default, batch positions, is only batch-invariant for a fixed batch).
+    return_trace=True also returns [B, iters + 1]: the estimate ||J u_k|| at every iterate (free,
+    since Ju is computed anyway), whose last two columns show whether the iteration has settled.
     """
-    g = torch.Generator().manual_seed(seed)
-    u = tuple(torch.randn(p.shape, generator=g, dtype=torch.float32).to(p) for p in primals)
+    ids = list(range(primals[0].shape[0])) if sample_ids is None else list(sample_ids)
+    u = tuple(common.fixed_noise(ids, p.shape[1:], seed=seed + 1 + k).to(p) for k, p in enumerate(primals))
     u = _bscale(u, 1.0 / _bnorm(u))
+    trace = []
     with sdpa_kernel(SDPBackend.MATH):
         _, vjp_fn = torch.func.vjp(f, *primals)
         for _ in range(iters):
             _, ju = torch.func.jvp(f, primals, u)
+            trace.append(_bnorm(ju).detach())
             jtju = vjp_fn(ju)
             u = _bscale(jtju, 1.0 / _bnorm(jtju))
         _, ju = torch.func.jvp(f, primals, u)
-    return _bnorm(ju).detach()
+    sigma = _bnorm(ju).detach()
+    return (sigma, torch.stack(trace + [sigma], dim=1)) if return_trace else sigma
 
 
 # ---------------------------------------------------------------------------
