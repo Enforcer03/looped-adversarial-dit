@@ -100,6 +100,8 @@ def load_dataset(path: Path | str | None = None, limit: int | None = None) -> di
     if limit:
         d = {**d, "ids": d["ids"][:limit], "captions": d["captions"][:limit], "images": d["images"][:limit],
              "embeds": d["embeds"][:limit], "masks": d["masks"][:limit]}  # fmt: skip
+        keep = set(d["ids"])
+        d["qual_ids"] = [i for i in d["qual_ids"] if i in keep]  # else --limit 10 keeps 20 qual ids
     return d
 
 
