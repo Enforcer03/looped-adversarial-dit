@@ -49,6 +49,7 @@ $$\delta \leftarrow \Pi_{\|\delta\|_\infty\le 2\varepsilon}\big(\delta + \alpha\
 ### Exp 1: How fragile is the velocity, and where does the error grow?
 $$\max_\delta\ \mathcal L_1 = \big\|v(x_t+\delta) - v(x_t)\big\|_2^2,\quad t\in\{0.2,0.5,0.8\}$$
 - Logged: `vel_mse` (mean of $\mathcal L_1$ per pixel) and `vel_cos_sim` (cosine between the clean and attacked velocities).
+- Since $v(x_t+\delta)-v(x_t) = \big(\Delta\hat x_1 - \delta\big)/(1-t)$, part of `vel_mse` exists even for a network that ignores its input. So two more columns are logged: `x0_mse` $=\text{mean}(\Delta\hat x_1^2)$ (what the network actually changed) and `trivial_mse` $=\text{mean}(\delta^2)/(1-t)^2$ (the input-blind part). Compare models with `x0_mse`.
 - **Layer-wise amplification:**
 $$\gamma(\ell) = \frac{\|h^\ell(x_t+\delta) - h^\ell(x_t)\|_2}{\|\delta\|_2}$$
 for every effective layer $\ell$, counting each loop separately.
