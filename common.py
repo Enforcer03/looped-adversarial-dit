@@ -37,6 +37,22 @@ def fixed_noise(sample_ids, shape, seed: int = SEED) -> torch.Tensor:
     return torch.stack(out)
 
 
+def fixed_uniform(sample_ids, shape, salt: int = 0, seed: int = SEED) -> torch.Tensor:
+    """Per-sample U[-1,1] (PGD random starts), keyed on (seed, salt, sample_id) only."""
+    out = []
+    for sid in sample_ids:
+        g = torch.Generator().manual_seed(seed * 1_000_003 + int(sid) + 7_919 * (salt + 1))
+        out.append(torch.rand(shape, generator=g) * 2 - 1)
+    return torch.stack(out)
+
+
+def config_salt(*parts) -> int:
+    """Stable small int from config values (Python's hash() is salted per process)."""
+    import zlib
+
+    return zlib.crc32(repr(parts).encode()) % 100_000
+
+
 def get_device(name: str = "auto") -> torch.device:
     if name != "auto":
         return torch.device(name)

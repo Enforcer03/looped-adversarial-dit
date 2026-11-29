@@ -112,3 +112,13 @@ def test_fixed_noise_depends_only_on_sample_id():
     a = common.fixed_noise([5, 9], (3, 4, 4))
     b = common.fixed_noise([9, 5], (3, 4, 4))
     assert torch.equal(a[0], b[1]) and not torch.equal(a[0], a[1])
+
+
+def test_fixed_uniform_init_is_batch_invariant():
+    x = torch.zeros(3, 3, 4, 4)
+    ids = [11, 12, 13]
+    init = common.fixed_uniform(ids, x.shape[1:], salt=common.config_salt("m", 2, 0.5))
+    a = attacks.pgd(lambda d: attacks.per_sample(d ** 2), x, eps=0.1, steps=2, init=init)
+    b = attacks.pgd(lambda d: attacks.per_sample(d ** 2), x[1:], eps=0.1, steps=2, init=init[1:])
+    assert torch.allclose(a["delta"][1:], b["delta"]) and init.abs().max() <= 1
+    assert common.config_salt("m", 2, 0.5) == common.config_salt("m", 2, 0.5) != common.config_salt("m", 3, 0.5)

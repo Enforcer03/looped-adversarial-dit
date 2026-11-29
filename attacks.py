@@ -35,19 +35,23 @@ def pgd(
     random_start: bool = True,
     box: tuple[float, float] | None = None,
     generator: torch.Generator | None = None,
+    init: torch.Tensor | None = None,
 ) -> dict:
     """L_inf PGD ascent on loss_fn(delta) -> per-sample loss [B]. eps/alpha are in model units.
 
     random_start defaults to True: every objective here measures a change from the clean output
     (e.g. ||v(x+d) - v(x)||^2), which is minimal at d = 0 with an exactly zero gradient, so sign-PGD
-    started at 0 would never move. The start is uniform in the eps-ball (seed it via `generator`).
+    started at 0 would never move. The start is uniform in the eps-ball (seed it via `generator`),
+    or pass `init` (e.g. common.fixed_uniform per sample id) to make it independent of batching.
 
     box=(-1, 1) also keeps x + delta a valid image. Returns delta (fp32), loss_init (delta = 0 or the
     random start), loss_final (at the returned delta), and the per-step mean loss trace.
     """
     alpha = eps / 10 if alpha is None else alpha
     delta = torch.zeros_like(x, dtype=torch.float32)
-    if random_start:
+    if init is not None:
+        delta = init.to(device=x.device, dtype=torch.float32) * eps
+    elif random_start:
         delta = (torch.rand(x.shape, generator=generator, dtype=torch.float32) * 2 - 1).to(x.device) * eps
 
     def project(d):
