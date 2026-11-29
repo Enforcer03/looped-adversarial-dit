@@ -119,6 +119,9 @@ class Wrapped:
     # -- forward --------------------------------------------------------------
     def x0(self, x, text, mask, loops=None, exits=()):
         """Clean-image prediction (fp32). With exits, returns (final, {r: x0 after r loops})."""
+        if exits and self._hooks_out is not None:
+            raise ValueError("capture() with exits would also record the post-blocks of every exit decode; "
+                             "capture one depth at a time")  # fmt: skip
         dtype = next(self.net.parameters()).dtype
         return self.net(x.to(dtype), text.to(dtype), mask, num_loops=self._L(loops), exit_loops=tuple(exits))
 
