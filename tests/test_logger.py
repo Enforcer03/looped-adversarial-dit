@@ -49,7 +49,10 @@ def test_summary_groupby_and_pivot():
     main, piv = text.split("# pivot")
     df = pd.read_csv(out, nrows=6)
     assert len(df) == 6 and "vel_mse_mean" in df and df["vel_mse_count"].eq(2).all()
-    assert piv.strip().splitlines()[1].startswith("loops_tgt") or "loops_src" in piv
+    import pandas as pd2
+
+    pv = pd2.read_csv(lg.dir / "pivot_vel_mse.csv", index_col=0)
+    assert pv.shape == (2, 3) and pv.loc[2, "3"] == 23.0
 
 
 def test_artifacts():

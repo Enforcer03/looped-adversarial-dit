@@ -89,8 +89,8 @@ class RunLogger:
         df = pd.DataFrame(recs)
         return df.drop_duplicates(subset=[k for k in KEY if k in df], keep="last") if len(df) else df
 
-    def finish(self, groupby: list[str], pivot: dict | None = None) -> Path:
-        """summary.csv = mean/std/count of numeric columns per group; optional pivot appended below."""
+    def finish(self, groupby: list[str], pivot: dict | list[dict] | None = None) -> Path:
+        """summary.csv = mean/std/count of numeric columns per group; pivots appended below (and as pivot_<v>.csv)."""
         self._f.close()
         df = self.rows()
         out = self.dir / "summary.csv"
@@ -102,10 +102,13 @@ class RunLogger:
         g = df.groupby([c for c in groupby], dropna=False)[num].agg(["mean", "std", "count"])
         g.columns = [f"{a}_{b}" for a, b in g.columns]
         g.reset_index().to_csv(out, index=False)
-        if pivot:
-            p = df.pivot_table(index=pivot["index"], columns=pivot["columns"], values=pivot["values"], aggfunc="mean")
+        for pv in [pivot] if isinstance(pivot, dict) else (pivot or []):
+            if pv["values"] not in df or df[pv["values"]].isna().all():
+                continue
+            p = df.pivot_table(index=pv["index"], columns=pv["columns"], values=pv["values"], aggfunc="mean")
+            p.to_csv(self.dir / f"pivot_{pv['values']}.csv")
             with open(out, "a") as f:
-                f.write(f"\n# pivot: mean {pivot['values']} ({pivot['index']} x {pivot['columns']})\n")
+                f.write(f"\n# pivot: mean {pv['values']} ({pv['index']} x {pv['columns']})\n")
                 p.to_csv(f)
         return out
 
