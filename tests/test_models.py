@@ -103,6 +103,13 @@ def test_exits_match_separate_forwards():
             assert torch.allclose(ex[r], m.predict_velocity(x_t, 0.5, text, mask, r), atol=1e-5)
         only = m.exit_velocities(x_t, 0.5, text, mask, 4, want=[1, 4])
     assert set(only) == {1, 4}
+    # exit decodes re-run the post blocks, which capture() would record as extra layers
+    with pytest.raises(ValueError), m.capture():
+        m.exit_velocities(x_t, 0.5, text, mask, 4)
+    assert m._hooks_out is None
+    with m.capture() as hs:  # a single depth is still fine (no exits requested)
+        m.exit_velocities(x_t, 0.5, text, mask, 4, want=[4])
+    assert len(hs) == m.depth(4)
 
 
 def test_velocity_formula_and_t_never_enters_the_network():
