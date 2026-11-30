@@ -1,0 +1,125 @@
+# Results tree
+
+Navigation for the finished adversarial audit of MiniT2I-B16 against Looped-DiT-B16. Every finished cell below is 200 COCO val2017 images at 512², seed 42, batch size 4. Read this before concatenating files. Several folders hold one experiment between them, and two config files describe a different job than the metrics beside them.
+
+Method and column definitions live in `docs/METHOD.md` and the `exp*.py` scripts. This file only says where the bytes are and which ones are safe to combine.
+
+## Layout
+
+```
+results/
+  jobs.json
+  exp1/
+    full/            full grid. summary.csv already includes one-config
+    one-config/      two early jobs that shared one directory
+  exp2/
+    eps4/            matched noise, ε = 4/255
+    eps2-8/          matched noise, ε = 2/255 and 8/255
+  exp3/
+    steps-25/
+      partial/       first 32 images, metrics only
+      full/          other 168 images. summary.csv is all 200
+    steps-50/        all 200 images at 50 SDEdit steps
+  exp4/              all 200 images
+```
+
+A run folder contains `config.json`, `metrics.jsonl`, usually `summary.csv`, and sometimes `tensors/` and `qualitative/`. `summary.csv` is mean, std, and count per group. A line that starts with `# pivot:` is a second table appended under the group table. Pivot matrices are also stored as `pivot_<metric>.csv` when that experiment writes them.
+
+`config.json` field `started` is UTC. `jobs.json` field `submitted` is IST (UTC+5:30). `06:51` UTC and `12:21` IST are the same instant.
+
+## Units and identity
+
+Images are in `[-1, 1]`. `eps` in the files is the fraction of the `[0, 1]` pixel scale: `2/255`, `4/255`, `8/255` (`0.0078431373`, `0.0156862745`, `0.0313725490`). The PGD radius in model units is `2 * eps`. `linf_norm` is in model units, so at ε = 4 it is `0.03137`, not `4/255`.
+
+A row's identity is `(sample_id, model_name, loops_src, loops_tgt, eps, t, tag)`, with floats rounded to 8 decimals. `sde_steps` and `attack_knows_noise` are not part of that identity. Two files that share those seven fields are the same measurement, not two conditions.
+
+`model_name` is `minit2i-b16` or `b16`. MiniT2I has `loops_src` null and depth 17. For `b16`, `loops_src` is the number of times the 5-block core is reused. Depth is 17, 22, 27, 32, 42 at L = 1, 2, 3, 4, 6. L = 1 matches MiniT2I's depth. L = 5 appears only as an experiment 3 target.
+
+`spectral_norm_est` is the mean of the per-pass core norms. Use `sn_loop1` … `sn_loop6`. Pass r of an L = 6 forward is the same Jacobian as a run that stopped at L = r, so those columns are the per-depth spectral norms. `spectral_norm_est5` is the 5-iteration estimate. `spectral_rel_change` is how much the 20-iteration estimate was still moving.
+
+`gamma_max` and `gamma_final` are hidden-state gain `||h(x+δ) − h(x)|| / ||δ||`. On these runs the last layer is the argmax, so the two columns match. `vel_mse` includes an input-blind piece, `trivial_mse = mean(δ²) / (1−t)²`. Compare models with `x0_mse`. `vel_cos_sim` near 1 means the attack scaled the velocity rather than rotating it.
+
+## Experiment 1
+
+Question: does the looped core amplify a PGD attack on the velocity as L grows? Both models, L in {1, 2, 3, 4, 6}, t in {0.2, 0.5, 0.8}, ε in {2, 4, 8}/255, 20 PGD steps, 20 power iterations. 54 cells, each with 200 rows.
+
+Use `exp1/full/summary.csv` for the whole table. It was written while `one-config` was a sibling run, so its 54 groups already include the 400 rows that are not in `exp1/full/metrics.jsonl`. Counts in that summary are 200.
+
+`exp1/full/metrics.jsonl` has the other 52 cells (10,400 rows). The two missing cells are only in `exp1/one-config/metrics.jsonl` (400 rows):
+
+- `b16`, L = 6, t = 0.5, ε = 4
+- `minit2i-b16`, t = 0.5, ε = 4
+
+Concatenate the two jsonl files for a complete per-image table. Do not add the two summary files.
+
+`exp1/one-config/config.json` is the wrong job. It says `b16` only, loops `1,2,4`, `spectral_iters: 0`. That was a depth run that shared this directory with the spectral run. The spectral run finished later and replaced `metrics.jsonl`, `summary.csv`, and `gamma.npz`. The depth run's metric rows are gone. What survived from it, because the filenames differ, is:
+
+- `tensors/deltas/b16_L1_eps4/`, `b16_L2_eps4/`, `b16_L4_eps4/` (200 `.pt` files each)
+- `tensors/gamma_parts/b16_L{1,2,4}_t0.5_eps4__*.npz`
+
+There is no metrics row for those L = 1, 2, 4 deltas. The numbers for those cells are in `exp1/full`, which recomputed them.
+
+`exp1/one-config/summary.csv` is only the spectral slice: two groups, 200 rows each. `exp1/one-config/tensors/deltas/` also has `b16_L6_eps4/` and `minit2i-b16_Lna_eps4/`, which belong to that spectral slice.
+
+No experiment 1 folder contains a PNG. The script never calls `save_grid`. A saved attack is a half-precision `3×512×512` tensor at `tensors/deltas/<model>_L<depth>_eps4/<sample_id>.pt`, and only when `t = 0.5` and ε = 4. Other times and ε values have metrics and γ only. `full/` did not rewrite the L = 6 or MiniT2I ε = 4 tensors, because those rows were already logged, so those two bundles exist only under `one-config/`.
+
+`tensors/gamma_parts/<tag>__<first_id>.npz` holds one batch: `sample_ids`, `gamma` `[B, depth]`, `spectral` `[B, n_loops]`, `trace` (the PGD loss trace). `tensors/gamma.npz` stacks parts into `{tag}/sample_ids`, `{tag}/gamma`, `{tag}/spectral`. `full/tensors/gamma.npz` was built by scanning every sibling run, so it can repeat tags that are also in `one-config/tensors/gamma.npz`. Load one npz, or dedupe by tag. Do not add them.
+
+## Experiment 2
+
+Question: does an expectation-over-time PGD attack, followed by SDEdit, disrupt Looped-DiT more than MiniT2I? Both models, L = 4 only, t0 = 0.5, 50 Euler steps, CFG 6, 20 PGD steps, EoT times `{0.3, 0.5, 0.7}`. The attack and the edit use the same noise (`attack_knows_noise: true` in both configs).
+
+| Folder | ε | Rows | Cells |
+|---|---|---:|---|
+| `exp2/eps4` | 4/255 | 400 | 2 models × 200 |
+| `exp2/eps2-8` | 2 and 8 | 800 | 2 models × 2 ε × 200 |
+
+Read both folders. They were separate writers so they would not share one `metrics.jsonl`. `eps` distinguishes them. Each folder's `summary.csv` covers only that folder.
+
+`qualitative/*.png` is the first 20 `qual_ids`, not all 200. `PANELS.txt` is `clean | adv | clean_edit | adv_edit`. ε = 4 has 40 grids (2 models). ε = 2 and 8 have 80. LPIPS is AlexNet. CLIP is `openai/clip-vit-base-patch16`. `lpips` and `psnr` compare the clean edit to the attacked edit. `input_psnr` compares the clean photo to the perturbed photo. `rec_lpips` compares the clean edit to the photo.
+
+The first experiment 2 run, where the attack and the edit used different noise, is not in this tree. It remains on the Modal volume at `results/exp2-sdedit-disruption/20261130_060123`. Do not cite it as the method result.
+
+## Experiment 3
+
+Question: does an attack built at one loop count transfer to other loop counts? Model `b16` only, sources L in {1, 2, 3, 4}, targets L in {1, 2, 3, 4, 5, 6}, ε = 4, t = 0.5, 20 PGD steps, t0 = 0.5, CFG 6. 24 pairs per image. The diagonal is the white-box pair.
+
+Velocity and `x0_mse` are measured at `x_t + δ`. The SDEdit image metrics start from `clip(x_1 + δ)` re-noised at t0 = 0.5, so the integrator's first state is `x_t + 0.5 δ`. Those two columns are different perturbations. There are no PNG grids and no `tensors/` for experiment 3.
+
+### 25 SDEdit steps
+
+`steps-25/partial/config.json` says `limit: 80` and `n_samples: 80`. The job was cancelled. The file has 32 images, 768 rows, 24 pairs, and no `summary.csv`.
+
+`steps-25/full/metrics.jsonl` has the other 168 images, 4,032 rows. No sample id is in both files. The union is 200.
+
+`steps-25/full/summary.csv` and `pivot_{vel_mse,x0_mse,lpips}.csv` were computed from both files. Every group has count 200. Use the summary or the pivot for the 200-image 25-step result. Use both jsonl files for per-image analysis. `full/config.json` records `sde_steps: 25` and `resumed_keys: 768`.
+
+### 50 SDEdit steps
+
+`steps-50/` is a separate run, not a resume of the 25-step run. `config.json` has `sde_steps: 50` and `resumed_keys: 0`. `metrics.jsonl` has 4,800 rows, 200 ids, 24 pairs. Its summary and pivots are the 50-step numbers only.
+
+Do not merge the 25-step and 50-step jsonl files on the row key. The key ignores `sde_steps`, so a dedupe would drop one of them. Keep `sde_steps` as its own column. Image metrics (LPIPS, PSNR, CLIP) are the ones that change with step count. Velocity and `x0_mse` are computed before SDEdit and should match across the two runs up to numerics.
+
+## Experiment 4
+
+Question: does one perturbation open a gap between L = 1 and L = 4 beyond the clean-edit gap, and beyond a random ±ε control? `b16` only, L = 1 vs L = 4, ε = 4, t = 0.5, 50 SDEdit steps, CFG 6, random-sign control on. 200 rows in `exp4/metrics.jsonl`, one per image. `summary.csv` is that single group.
+
+The same split as experiment 3 applies: `div_vel` is at `x_t + δ`, while the image rollout starts at `x_t + 0.5 δ`.
+
+`qualitative/` has 20 grids, the `qual_ids`. `PANELS.txt` is `clean | adv | R1(clean) | R4(clean) | R1(adv) | R4(adv)`.
+
+## jobs.json
+
+Local manifest of the Modal calls, in submission order. It is not produced by the experiment scripts. Fields are `name`, `id` (a Modal function-call id), `gpu` (what was requested; the machine in `config.json` can differ), `argv`, git sha, and `submitted` in IST.
+
+Names that correspond to folders here: `exp1-spectral` and `exp1-depth` both wrote `exp1/one-config`, `exp1-full` wrote `exp1/full`, `exp2-matched` wrote `exp2/eps4`, `exp2-matched-eps28` wrote `exp2/eps2-8`, `exp3` is the cancelled partial, `exp3-full200` wrote `steps-25/full`, `exp3-sde50` wrote `steps-50`, `exp4` wrote `exp4/`. The entry named `exp2` with no suffix is the mismatched-noise run that is not in this tree. The first `data` entry failed because `--gpu` was swallowed by the script. The second `data` entry, on an L4, wrote the 200-image set.
+
+## What is not here
+
+- The 200 images, captions, and FLAN-T5 embeddings (`coco200.pt` on the volume). `sample_id` is the COCO id.
+- Model checkpoints.
+- The mismatched-noise experiment 2 run.
+- Metric rows for the experiment 1 depth job. Its L = 1, 2, 4 numbers were recomputed in `exp1/full`. Its δ tensors and γ parts remain in `exp1/one-config`.
+- PNG renders for experiment 1 and experiment 3.
+- δ tensors for experiment 1 at any point other than t = 0.5, ε = 4.
+- Loop counts other than L = 4 for experiment 2, and ε other than 4 for experiments 3 and 4.
