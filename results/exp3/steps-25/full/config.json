@@ -1,0 +1,32 @@
+{
+ "experiment": "exp3-cross-loop-transfer",
+ "args": {
+  "limit": null,
+  "bs": 4,
+  "data": null,
+  "device": "auto",
+  "tiny": false,
+  "out": null,
+  "model": "b16",
+  "src_loops": "1,2,3,4",
+  "tgt_loops": "1,2,3,4,5,6",
+  "eps": 4.0,
+  "t": 0.5,
+  "steps": 20,
+  "t0": 0.5,
+  "sde_steps": 25,
+  "cfg": 6.0
+ },
+ "seed": 42,
+ "git_sha": "4313ebcf8e391e63a6fc02bf573815c10ba23ac8",
+ "git_branch": "main",
+ "git_dirty": "True",
+ "models": [
+  "b16"
+ ],
+ "dtype": "bf16 autocast",
+ "gpu": "NVIDIA A100-SXM4-40GB",
+ "n_samples": 200,
+ "started": "2026-11-30 06:18:50",
+ "resumed_keys": 768
+}

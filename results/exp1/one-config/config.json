@@ -1,0 +1,32 @@
+{
+ "experiment": "exp1-velocity-amp",
+ "args": {
+  "limit": null,
+  "bs": 4,
+  "data": null,
+  "device": "auto",
+  "tiny": false,
+  "out": null,
+  "models": "b16",
+  "loops": "1,2,4",
+  "ts": "0.5",
+  "eps": "4",
+  "steps": 20,
+  "spectral_iters": 0,
+  "save_delta_eps": "4",
+  "no_random_start": false
+ },
+ "seed": 42,
+ "git_sha": "4313ebcf8e391e63a6fc02bf573815c10ba23ac8",
+ "git_branch": "main",
+ "git_dirty": "True",
+ "models": [
+  "b16"
+ ],
+ "dtype": "bf16 autocast",
+ "gpu": "NVIDIA A100-SXM4-40GB",
+ "n_samples": 200,
+ "eps_units": "1/255 of [0,1]; model-space radius = 2*eps",
+ "started": "2026-11-30 06:01:23",
+ "resumed_keys": 0
+}
