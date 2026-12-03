@@ -32,3 +32,36 @@ def test_load_dataset_limit_trims_qual_ids(tmp_path):
     lim = common.load_dataset(tmp_path / "d.pt", limit=3)
     assert len(lim["ids"]) == 3 and lim["qual_ids"] == d["ids"][:3]
     assert common.load_dataset(tmp_path / "d.pt")["qual_ids"] == d["qual_ids"]
+
+
+def test_larger_sets_keep_the_legacy_200_as_a_prefix():
+    a = prepare_data.select_pairs(_captions(), 200)
+    big = prepare_data.select_pairs(_captions(), 450)
+    assert big[:200] == a and len({p["id"] for p in big}) == 450
+    assert prepare_data.select_pairs(_captions(), 300) == big[:300]  # prefix-stable at every size
+    assert prepare_data.select_pairs(_captions(), 50) == a[:50]
+
+
+def test_load_dataset_ids_slices_and_records_path(tmp_path):
+    import common
+
+    d = common.fake_dataset(8, n_qual=6)
+    torch.save(d, tmp_path / "d.pt")
+    s = common.load_dataset(tmp_path / "d.pt", ids="2:5")
+    assert s["ids"] == d["ids"][2:5] and torch.equal(s["images"], d["images"][2:5])
+    assert s["qual_ids"] == d["ids"][2:5] and s["path"] == str(tmp_path / "d.pt")
+    assert common.load_dataset(tmp_path / "d.pt", limit=3, ids="5:")["ids"] == d["ids"][5:]  # ids wins
+    info = common.data_info(s)
+    assert info["n_samples"] == 3 and len(info["dataset_sha256"]) == 64
+    assert common.dataset_path("coco2000.pt") == common.DATA_DIR / "coco2000.pt"
+
+
+def test_delta_store_round_trip(tmp_path):
+    import common
+
+    tag = common.delta_tag("b16", 4, 0.5, 4, "apgd100", step=100)
+    assert tag == "b16_L4_t0.5_eps4_xt_vel_apgd100_s100"
+    common.save_delta(tmp_path / "exp" / "run1", tag, 7, torch.full((3, 2, 2), 0.25))
+    got = common.find_delta("exp", tag, 7, root=tmp_path)
+    assert got.dtype == torch.float32 and torch.allclose(got, torch.full((3, 2, 2), 0.25))
+    assert common.find_delta("exp", tag, 8, root=tmp_path) is None

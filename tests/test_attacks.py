@@ -150,3 +150,113 @@ def test_fixed_uniform_init_is_batch_invariant():
     b = attacks.pgd(lambda d: attacks.per_sample(d ** 2), x[1:], eps=0.1, steps=2, init=init[1:])
     assert torch.allclose(a["delta"][1:], b["delta"]) and init.abs().max() <= 1
     assert common.config_salt("m", 2, 0.5) == common.config_salt("m", 2, 0.5) != common.config_salt("m", 3, 0.5)
+
+
+# ---------------------------------------------------------------------------
+# APGD, tracked PGD, attack specs, image-stream spectral norm
+# ---------------------------------------------------------------------------
+
+
+def _tiny_vel_problem(n=3):
+    m = models.load("tiny")
+    d = common.fake_dataset(n, **models.TINY_DATA)
+    x1 = common.to_model_range(d["images"])
+    text, mask = d["embeds"], d["masks"]
+    with torch.no_grad():
+        v0 = m.predict_velocity(x1, 0.5, text, mask)
+
+    def loss_fn(dl):
+        return attacks.per_sample((m.predict_velocity(x1 + dl, 0.5, text, mask) - v0) ** 2)
+
+    return d["ids"], x1, loss_fn
+
+
+def test_pgd_default_return_is_unchanged_and_tracking_is_consistent():
+    ids, x1, loss_fn = _tiny_vel_problem(2)
+    eps = attacks.eps_model(4 / 255)
+    init = common.fixed_uniform(ids, x1.shape[1:], salt=5)
+    plain = attacks.pgd(loss_fn, x1, eps, steps=4, init=init)
+    assert set(plain) == {"delta", "loss_init", "loss_final", "trace"}
+    tr = attacks.pgd(loss_fn, x1, eps, steps=4, init=init, return_best=True, checkpoints=(0, 2, 4))
+    assert torch.equal(tr["delta"], plain["delta"]) and torch.allclose(tr["loss_final"], plain["loss_final"])
+    assert tr["trace_ps"].shape == (2, 5) and torch.allclose(tr["trace_ps"][:, -1], plain["loss_final"].float())
+    assert torch.allclose(tr["trace_ps"][:, 0], plain["loss_init"].float())
+    assert torch.all(tr["best_ps"][:, 1:] >= tr["best_ps"][:, :-1])
+    assert torch.allclose(tr["best_ps"][:, -1], tr["trace_ps"].max(1).values)
+    assert torch.allclose(loss_fn(tr["best_delta"]), tr["best_ps"][:, -1], rtol=1e-5)
+    assert set(tr["ckpt"]) == {0, 2, 4} and not tr["nan_ps"].any()
+
+
+def test_apgd_schedule_matches_croce_hein():
+    assert attacks.apgd_schedule(100) == [0, 22, 41, 57, 70, 80, 87, 93, 99]
+
+
+def test_apgd_best_is_monotone_feasible_and_beats_its_start():
+    ids, x1, loss_fn = _tiny_vel_problem(3)
+    eps = attacks.eps_model(8 / 255)
+    res = attacks.apgd(loss_fn, x1, eps, steps=12, n_restarts=2, box=(-1, 1),
+                       init_fn=lambda r: common.fixed_uniform(ids, x1.shape[1:], salt=7 + 1000 * r))
+    d = res["delta"]
+    assert d.abs().max() <= eps + 1e-6 and (x1 + d).min() >= -1 - 1e-6 and (x1 + d).max() <= 1 + 1e-6
+    assert torch.all(res["best_ps"][:, 1:] >= res["best_ps"][:, :-1])  # best-so-far never decreases
+    assert torch.all(res["loss_final"] > res["loss_init"])
+    assert torch.allclose(loss_fn(d), res["loss_final"], rtol=1e-5)  # returned delta is the best, not the last
+    assert res["trace_ps"].shape == res["eta_ps"].shape == (3, 13) and not res["nan_ps"].any()
+    assert torch.all(res["eta_ps"][:, 0] == 2 * eps) and torch.all(res["eta_ps"] <= 2 * eps)
+
+
+def test_apgd_restart0_reproduces_the_pgd_start_and_best_restart_is_the_argmax():
+    ids, x1, loss_fn = _tiny_vel_problem(3)
+    eps = attacks.eps_model(4 / 255)
+    salt = common.config_salt("tiny", 1, 0.5, 4)
+    p = attacks.pgd(loss_fn, x1, eps, steps=1, init=common.fixed_uniform(ids, x1.shape[1:], salt=salt))
+    per = [attacks.apgd(loss_fn, x1, eps, steps=6, init_fn=lambda _, r=r: common.fixed_uniform(ids, x1.shape[1:], salt=salt + 1000 * r))
+           for r in range(3)]  # fmt: skip
+    assert torch.allclose(per[0]["trace_ps"][:, 0], p["loss_init"].float())
+    both = attacks.apgd(loss_fn, x1, eps, steps=6, n_restarts=3,
+                        init_fn=lambda r: common.fixed_uniform(ids, x1.shape[1:], salt=salt + 1000 * r))
+    finals = torch.stack([r["loss_final"] for r in per], 1)
+    assert torch.equal(both["best_restart"], finals.argmax(1))
+    assert torch.allclose(both["loss_final"], finals.max(1).values)
+
+
+def test_apgd_checkpoints_are_best_so_far_deltas():
+    ids, x1, loss_fn = _tiny_vel_problem(2)
+    eps = attacks.eps_model(8 / 255)
+    res = attacks.apgd(loss_fn, x1, eps, steps=10, checkpoints=(0, 3, 10),
+                       init_fn=lambda r: common.fixed_uniform(ids, x1.shape[1:], salt=11))
+    assert set(res["ckpt"]) == {0, 3, 10}
+    for k, (lk, dk) in res["ckpt"].items():
+        assert dk.dtype == torch.float16 and dk.device.type == "cpu"
+        assert torch.allclose(lk, res["best_ps"][:, k].cpu())
+        assert torch.allclose(loss_fn(dk.float()), lk, rtol=2e-2)  # fp16 storage of delta
+    assert torch.equal(res["ckpt"][10][0], res["loss_final"].cpu())
+
+
+def test_run_attack_specs_and_convergence_fields():
+    ids, x1, loss_fn = _tiny_vel_problem(2)
+    eps = attacks.eps_model(4 / 255)
+    for spec in (attacks.AttackSpec("pgd5", kind="pgd", steps=5, checkpoints=(5,)),
+                 attacks.AttackSpec("apgd5x2", steps=5, restarts=2, checkpoints=(5,))):
+        res = attacks.run_attack(spec, loss_fn, x1, eps, ids, base_salt=3)
+        assert torch.allclose(loss_fn(res["delta"]), res["loss_final"], rtol=1e-5)
+        row = attacks.convergence_fields(res, 0, spec.steps)
+        assert {"rel_gain_last25", "converged", "n_halvings", "best_restart", "nan_flag"} <= set(row)
+        assert row["nan_flag"] is False and 0 <= row["best_restart"] < spec.restarts
+        assert spec.to_dict()["name"] == spec.name
+    pgd_old = attacks.pgd(loss_fn, x1, eps, steps=5, init=common.fixed_uniform(ids, x1.shape[1:], salt=3))
+    res = attacks.run_attack(attacks.AttackSpec("p", kind="pgd", steps=5), loss_fn, x1, eps, ids, base_salt=3)
+    assert torch.allclose(res["trace_ps"][:, -1], pgd_old["loss_final"].float())  # restart 0 = the old salt
+
+
+def test_spectral_norm_img_ignores_the_text_block():
+    torch.manual_seed(0)
+    A, B, C, D = torch.randn(6, 6), torch.randn(6, 4) * 5, torch.randn(4, 6) * 5, torch.randn(4, 4) * 5
+    f = lambda i, t: (i @ A.T + t @ B.T, i @ C.T + t @ D.T)  # noqa: E731
+    img, txt = torch.randn(2, 6), torch.randn(2, 4)
+    sigma, kappa = attacks.spectral_norm_img(f, img, txt, iters=100)
+    assert torch.allclose(sigma, torch.linalg.matrix_norm(A, 2).expand(2), rtol=1e-3)
+    joint = attacks.spectral_norm(f, (img, txt), iters=100)
+    assert torch.all(joint > sigma * 1.5)  # the old joint estimate is dominated by text directions here
+    out = f(img, txt)[0]
+    assert torch.allclose(kappa, sigma * img.norm(dim=1) / out.norm(dim=1), rtol=1e-5)

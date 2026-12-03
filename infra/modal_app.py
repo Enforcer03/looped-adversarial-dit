@@ -20,6 +20,13 @@ import modal
 ROOT = Path(__file__).resolve().parents[1]
 APP_NAME, VOLUME_NAME, MOUNT = "looped-adv", "looped-adv", "/vol"
 PRICE = {"T4": 0.59, "L4": 0.80, "A10": 1.10, "L40S": 1.95, "A100-40GB": 2.10, "A100-80GB": 2.50, "H100": 3.95}  # $/h
+CPU_PRICE, MEM_PRICE = 0.047, 0.008  # $/h per reserved core and per GiB
+DEFAULT_CPU, DEFAULT_MEM_GB = 2.0, 12  # container size per job; override per job in submit.py
+
+
+def job_price(gpu: str, cpu: float = DEFAULT_CPU, mem_gb: float = DEFAULT_MEM_GB) -> float:
+    """$/h of one job: GPU plus the reserved CPU and memory."""
+    return PRICE.get(gpu, 0.0) + cpu * CPU_PRICE + mem_gb * MEM_PRICE
 REQS = [ln.split("#")[0].strip() for ln in (ROOT / "requirements.txt").read_text().splitlines()]
 REQS = [r for r in REQS if r and r != "pytest"]
 UPLOAD_IGNORE = [".venv", ".git", "**/.git", "**/__pycache__", "results", "data", "third_party/Looped-DiT/assets"]
@@ -33,7 +40,8 @@ image = (
           "LADV_RESULTS": f"{MOUNT}/results", "PYTHONUNBUFFERED": "1"})  # fmt: skip
     .add_local_dir(str(ROOT), "/repo", ignore=UPLOAD_IGNORE)
 )
-GPU = dict(image=image, gpu="A100-80GB", cpu=4, memory=32768, timeout=12 * 3600, volumes={MOUNT: vol})
+GPU = dict(image=image, gpu="A100-80GB", cpu=DEFAULT_CPU, memory=DEFAULT_MEM_GB * 1024, timeout=12 * 3600,
+           volumes={MOUNT: vol})  # fmt: skip
 
 
 def guard() -> None:
@@ -81,6 +89,6 @@ def git_env() -> dict[str, str]:
 def main(script: str, args: str = "", gpu: str = "A100-80GB") -> None:
     guard()
     r = gpu_task.with_options(gpu=gpu).remote(script, shlex.split(args), git_env())
-    print(f"\nrc={r['rc']} on {r['device']} wall {r['wall_s']:.0f}s ≈${r['wall_s'] / 3600 * PRICE.get(gpu, 0):.2f}")
+    print(f"\nrc={r['rc']} on {r['device']} wall {r['wall_s']:.0f}s ≈${r['wall_s'] / 3600 * job_price(gpu):.2f}")
     if r["rc"]:
         print(r["tail"])

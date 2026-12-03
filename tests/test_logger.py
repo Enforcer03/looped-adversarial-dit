@@ -64,3 +64,31 @@ def test_artifacts():
     from PIL import Image
 
     assert p.exists() and Image.open(g).size == (16, 8)
+
+
+def test_default_key_is_legacy_so_old_rows_still_resume():
+    a = RunLogger("expK", {})
+    old = [{"sample_id": 3, "model_name": "b16", "loops_src": 4, "loops_tgt": 4, "eps": 4 / 255, "t": 0.5, "tag": "exp1"},
+           {"sample_id": 3, "model_name": "b16", "loops_src": 4, "loops_tgt": 4, "eps": 4 / 255, "t": 0.5, "tag": "exp3",
+            "sde_steps": 25}]  # fmt: skip
+    a.log(old)
+    b = RunLogger("expK", {})
+    assert b.key == logger.KEY
+    assert b.is_done(sample_id=3, model_name="b16", loops_src=4, loops_tgt=4, eps=4 / 255, t=0.5, tag="exp1")
+    # exp2/exp3 call is_done without sde_steps; under the default key that still matches their rows
+    assert b.is_done(sample_id=3, model_name="b16", loops_src=4, loops_tgt=4, eps=4 / 255, t=0.5, tag="exp3")
+    # exp1-style rows (no new fields) read back under KEY_V2 as done for a caller that also omits them
+    c = RunLogger("expK", {}, key=logger.KEY_V2)
+    assert c.is_done(sample_id=3, model_name="b16", loops_src=4, loops_tgt=4, eps=4 / 255, t=0.5, tag="exp1")
+    assert json.loads((c.dir / "config.json").read_text())["row_key"] == list(logger.KEY_V2)
+
+
+def test_key_v2_separates_rows_that_differ_only_in_sde_steps_or_step():
+    base = {"sample_id": 1, "model_name": "b16", "loops_src": 1, "loops_tgt": 4, "eps": 4 / 255, "t": 0.5, "tag": "x"}
+    lg = RunLogger("expV", {}, key=logger.KEY_V2)
+    lg.log([{**base, "sde_steps": 25, "lpips": 0.1}, {**base, "sde_steps": 50, "lpips": 0.2},
+            {**base, "attack": "apgd", "step": 10}, {**base, "attack": "apgd", "step": 20}])  # fmt: skip
+    assert lg.is_done(**base, sde_steps=25) and lg.is_done(**base, sde_steps=50) and not lg.is_done(**base, sde_steps=10)
+    assert lg.is_done(**base, attack="apgd", step=20) and not lg.is_done(**base, attack="apgd", step=50)
+    assert len(lg.rows()) == 4  # a KEY-only dedupe would have collapsed these to 2
+    assert logger.row_key({**base, "sde_steps": 25}) == logger.row_key({**base, "sde_steps": 50})  # legacy KEY

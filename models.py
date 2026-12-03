@@ -6,6 +6,7 @@ LoopedMMDiT, so the two models share every code path (hooks, loop states, Jacobi
 `tests/test_models.py` checks this against the vendored original `third_party/minit2i/mmdit.py`.
 
     python models.py --check --model b32 --limit 2     # load, shapes, hooks, grads, VRAM, one sample PNG
+    python models.py --download b16,minit2i-b16,b32    # warm the HF cache once, before parallel jobs
 """
 
 from __future__ import annotations
@@ -283,12 +284,30 @@ def check(args) -> None:
     print(f"check OK in {time.time() - t0:.1f}s")
 
 
+WEIGHT_DTYPES = {"fp32": torch.float32, "bf16": torch.bfloat16}
+
+
+def download(names: list[str]) -> None:
+    """Fetch every checkpoint into the HF cache (one writer, so parallel jobs never race on the cache)."""
+    for n in names:
+        t0 = time.time()
+        m = load(n, "cpu")
+        print(f"cached {n}: {sum(p.numel() for p in m.net.parameters()) / 1e6:.1f}M params, "
+              f"{m.meta.get('checkpoint')} ({time.time() - t0:.0f}s)", flush=True)  # fmt: skip
+        del m
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
+    ap.add_argument("--download", default=None, help="comma-separated model names to cache, then exit")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--model", default="b32", choices=list(SPECS))
     ap.add_argument("--limit", type=int, default=2)
     ap.add_argument("--steps", type=int, default=50, help="Euler steps for the sample PNG (0 = skip)")
     ap.add_argument("--cfg", type=float, default=6.0)
     ap.add_argument("--device", default="auto")
-    check(ap.parse_args())
+    a = ap.parse_args()
+    if a.download:
+        download([n for n in a.download.split(",") if n])
+    else:
+        check(a)

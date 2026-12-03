@@ -21,7 +21,10 @@ SCHEMA = ["sample_id", "model_name", "loops_src", "loops_tgt", "eps", "t", "seed
           "loss_init", "loss_final", "linf_norm", "l2_norm", "vel_mse", "vel_cos_sim",
           "gamma_max", "gamma_final", "spectral_norm_est", "lpips", "psnr", "clip_sim",
           "elapsed_sec", "peak_vram_gb"]  # fmt: skip
-KEY = ("sample_id", "model_name", "loops_src", "loops_tgt", "eps", "t", "tag")
+KEY = ("sample_id", "model_name", "loops_src", "loops_tgt", "eps", "t", "tag")  # exp1-4 (the default)
+# Key for new experiments: also separates attacks, objectives, perturbation spaces, attack steps, restarts,
+# SDEdit step counts and loop pairs. Missing fields read as None, so a row only needs the ones it uses.
+KEY_V2 = KEY + ("attack", "objective", "space", "step", "restart", "sde_steps", "pair")
 
 
 def _scalar(v):
@@ -34,13 +37,18 @@ def _scalar(v):
     return v
 
 
-def row_key(row: dict) -> tuple:
+def row_key(row: dict, key: tuple = KEY) -> tuple:
     """Identity of a logged measurement; floats are rounded so 4/255 matches across runs."""
-    return tuple(round(row[k], 8) if isinstance(row.get(k), float) else row.get(k) for k in KEY)
+    return tuple(round(row[k], 8) if isinstance(row.get(k), float) else row.get(k) for k in key)
 
 
 class RunLogger:
-    def __init__(self, experiment: str, args, extra: dict | None = None, root: Path | None = None):
+    """key: the fields that identify a row for resume/dedupe. Default KEY keeps exp1-4 behaviour; new
+    experiments pass KEY_V2 (or their own tuple). It is recorded in config.json."""
+
+    def __init__(self, experiment: str, args, extra: dict | None = None, root: Path | None = None,
+                 key: tuple | None = None):  # fmt: skip
+        self.key = tuple(key or KEY)
         self.root = Path(root or common.RESULTS_DIR) / experiment
         self.dir = self.root / time.strftime("%Y%m%d_%H%M%S")
         while self.dir.exists():  # two runs in the same second
@@ -50,7 +58,8 @@ class RunLogger:
         self.done = self._scan_done()
         cfg = {"experiment": experiment, "args": vars(args) if not isinstance(args, dict) else args,
                "seed": common.SEED, **common.git_info(), **(extra or {}),
-               "started": time.strftime("%Y-%m-%d %H:%M:%S"), "resumed_keys": len(self.done)}  # fmt: skip
+               "started": time.strftime("%Y-%m-%d %H:%M:%S"), "resumed_keys": len(self.done),
+               "row_key": list(self.key)}  # fmt: skip
         (self.dir / "config.json").write_text(json.dumps(cfg, indent=1, default=str))
         self._f = open(self.dir / "metrics.jsonl", "a")
         self.t0 = time.time()
@@ -62,13 +71,13 @@ class RunLogger:
                 continue
             for line in f.read_text().splitlines():
                 try:
-                    done.add(row_key(json.loads(line)))
+                    done.add(row_key(json.loads(line), self.key))
                 except json.JSONDecodeError:  # half-written last line of a killed run
                     pass
         return done
 
     def is_done(self, **key) -> bool:
-        return row_key(key) in self.done
+        return row_key(key, self.key) in self.done
 
     def log(self, rows: list[dict]) -> None:
         """Append rows (one flat dict each), then flush + fsync so a killed run loses nothing logged."""
@@ -76,7 +85,7 @@ class RunLogger:
             full = {k: None for k in SCHEMA} | {"seed": common.SEED, "tag": None} | r
             full = {k: _scalar(v) for k, v in full.items()}
             self._f.write(json.dumps(full) + "\n")
-            self.done.add(row_key(full))
+            self.done.add(row_key(full, self.key))
         self._f.flush()
         os.fsync(self._f.fileno())
 
@@ -87,7 +96,7 @@ class RunLogger:
         files = sorted(self.root.glob("*/metrics.jsonl")) if all_runs else [self.dir / "metrics.jsonl"]
         recs = [json.loads(l) for f in files for l in f.read_text().splitlines() if l.strip().endswith("}")]
         df = pd.DataFrame(recs)
-        return df.drop_duplicates(subset=[k for k in KEY if k in df], keep="last") if len(df) else df
+        return df.drop_duplicates(subset=[k for k in self.key if k in df], keep="last") if len(df) else df
 
     def finish(self, groupby: list[str], pivot: dict | list[dict] | None = None) -> Path:
         """summary.csv = mean/std/count of numeric columns per group; pivots appended below (and as pivot_<v>.csv)."""

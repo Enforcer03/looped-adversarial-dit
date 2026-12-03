@@ -1,10 +1,13 @@
-"""200 MS-COCO val2017 image-caption pairs at 512x512 + cached FLAN-T5-Large embeddings.
+"""MS-COCO val2017 image-caption pairs at 512x512 + cached FLAN-T5-Large embeddings.
 
     python prepare_data.py                 # -> data/coco200.pt (idempotent; downloads are cached)
+    python prepare_data.py --n 200,2000    # -> data/coco200.pt + coco2000.pt (its first 200 = coco200)
     python prepare_data.py --limit 10      # -> data/coco10.pt  (same first 10 ids; for debugging)
 
-Selection: random.Random(42).sample(sorted val2017 image ids, 200); caption = the image's caption with
-the lowest annotation id; qual_ids = the first 20 selected ids. Images: short side -> 512 (bicubic),
+Selection: the first 200 are random.Random(42).sample(sorted val2017 image ids, 200), exactly the exp1-4
+set; ids beyond 200 are the remaining images shuffled with random.Random(43), appended in that order, so
+every N-image set is a prefix of every larger one. caption = the image's caption with the lowest
+annotation id; qual_ids = the first 20 selected ids. Images: short side -> 512 (bicubic),
 center crop, stored uint8 (model range [-1,1] via common.to_model_range). Text: the Looped-DiT
 TextEncoder settings (max_length 256, padded, fp32 encoder), stored bf16 with the attention mask.
 """
@@ -31,13 +34,20 @@ N_TOTAL, N_QUAL, SIZE, T5, PROMPT_LEN = 200, 20, 512, "google/flan-t5-large", 25
 
 
 def select_pairs(captions: dict, n: int = N_TOTAL, seed: int = common.SEED) -> list[dict]:
-    """captions: the parsed captions_val2017.json. Deterministic given the file and seed."""
+    """captions: the parsed captions_val2017.json. Deterministic given the file and seed; prefix-stable in n."""
     first = {}
     for a in sorted(captions["annotations"], key=lambda a: a["id"]):
         first.setdefault(a["image_id"], a["caption"].strip())
     ids = sorted(i["id"] for i in captions["images"] if i["id"] in first)
-    chosen = random.Random(seed).sample(ids, n)
-    return [{"id": i, "caption": first[i]} for i in chosen]
+    chosen = random.Random(seed).sample(ids, N_TOTAL)  # the legacy 200, unchanged
+    if n > N_TOTAL:
+        taken = set(chosen)
+        rest = [i for i in ids if i not in taken]
+        random.Random(seed + 1).shuffle(rest)
+        if n > N_TOTAL + len(rest):
+            raise ValueError(f"only {N_TOTAL + len(rest)} captioned images, asked for {n}")
+        chosen += rest[: n - N_TOTAL]
+    return [{"id": i, "caption": first[i]} for i in chosen[:n]]
 
 
 def preprocess(img: Image.Image, size: int = SIZE) -> torch.Tensor:
@@ -83,30 +93,52 @@ def encode(captions: list[str], device: torch.device, bs: int = 16) -> tuple[tor
     return torch.cat(embs), torch.cat(masks)
 
 
+def subset(d: dict, n: int) -> dict:
+    """The first n pairs of a prepared set (every smaller set is a prefix of a larger one)."""
+    keep = set(d["ids"][:n])
+    return {**d, "ids": d["ids"][:n], "captions": d["captions"][:n], "images": d["images"][:n].clone(),
+            "embeds": d["embeds"][:n].clone(), "masks": d["masks"][:n].clone(),
+            "qual_ids": [i for i in d["qual_ids"] if i in keep]}  # fmt: skip
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--n", default=None, help="pairs per output file, e.g. 200,2000 (default 200)")
+    ap.add_argument("--limit", type=int, default=None, help="older spelling of --n N")
+    ap.add_argument("--workers", type=int, default=16, help="parallel image downloads")
     ap.add_argument("--device", default="auto")
     a = ap.parse_args()
-    n = a.limit or N_TOTAL
-    out = common.DATA_DIR / f"coco{n}.pt"
-    if out.exists():
-        print(f"{out} exists; nothing to do")
+    sizes = sorted(common.parse_list(a.n, int)) if a.n else [a.limit or N_TOTAL]
+    outs = {k: common.DATA_DIR / f"coco{k}.pt" for k in sizes}
+    if all(p.exists() for p in outs.values()):
+        print(f"{', '.join(map(str, outs.values()))} exist; nothing to do")
         return
+    n = max(sizes)
     raw = common.DATA_DIR / "raw"
-    pairs = select_pairs(load_captions(raw))[:n]
-    images = []
-    for p in pairs:
+    pairs = select_pairs(load_captions(raw), n)
+    from concurrent.futures import ThreadPoolExecutor
+
+    def load(p):
         f = fetch(IMG_URL.format(p["id"]), raw / "val2017" / f"{p['id']:012d}.jpg")
-        images.append(preprocess(Image.open(io.BytesIO(f.read_bytes()))))
+        return preprocess(Image.open(io.BytesIO(f.read_bytes())))
+
+    with ThreadPoolExecutor(a.workers) as ex:  # order-preserving
+        images = list(ex.map(load, pairs))
+    print(f"fetched {len(images)} images", flush=True)
     captions = [p["caption"] for p in pairs]
     embeds, masks = encode(captions, common.get_device(a.device))
     d = {"ids": [p["id"] for p in pairs], "captions": captions, "images": torch.stack(images),
          "embeds": embeds, "masks": masks, "qual_ids": [p["id"] for p in pairs[:N_QUAL]],
          "meta": {"seed": common.SEED, "size": SIZE, "text_encoder": T5, "prompt_length": PROMPT_LEN}}  # fmt: skip
-    torch.save(d, out)
-    print(f"wrote {out}: images {tuple(d['images'].shape)}, embeds {tuple(embeds.shape)} {embeds.dtype}, "
-          f"mean prompt tokens {masks.sum(1).float().mean():.1f}, qual_ids {d['qual_ids'][:5]}...")  # fmt: skip
+    del images
+    for k, out in outs.items():
+        if out.exists():
+            continue
+        dk = d if k == n else subset(d, k)
+        torch.save(dk, out)
+        print(f"wrote {out}: images {tuple(dk['images'].shape)}, embeds {tuple(dk['embeds'].shape)} "
+              f"{dk['embeds'].dtype}, mean prompt tokens {dk['masks'].sum(1).float().mean():.1f}, "
+              f"ids {dk['ids'][:3]}..., qual_ids {dk['qual_ids'][:5]}...", flush=True)  # fmt: skip
 
 
 if __name__ == "__main__":
