@@ -130,11 +130,18 @@ def status() -> None:
     print(f"{'total':<32} ≈${total:.2f}  ({JOBS.name}; excludes failed jobs and image builds)")
 
 
-def main() -> None:
+def parse(argv: list[str]) -> tuple[argparse.Namespace, list[str]]:
+    """Options for submit.py come before `--`; everything after it is the script and its arguments.
+    (An argparse REMAINDER positional would swallow `--gpu ...` into the script's argv.)"""
+    if "--" in argv:
+        i = argv.index("--")
+        argv, rest = argv[:i], argv[i + 1 :]
+    else:
+        rest = []
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     for cmd in ("run", "sweep"):
-        r = sub.add_parser(cmd)
+        r = sub.add_parser(cmd, usage=f"%(prog)s NAME [options] -- SCRIPT [script args]")
         r.add_argument("name")
         r.add_argument("--gpu", default="A100-40GB")
         r.add_argument("--cpu", type=float, default=DEFAULT_CPU)
@@ -143,17 +150,21 @@ def main() -> None:
         if cmd == "sweep":
             r.add_argument("--ids", required=True, help="START:END dataset positions to split")
             r.add_argument("--shards", type=int, required=True)
-        r.add_argument("rest", nargs=argparse.REMAINDER)
     sub.add_parser("status")
     p = sub.add_parser("pull")
     p.add_argument("experiment")
-    a = ap.parse_args()
-    if a.cmd in ("run", "sweep"):
-        rest = [t for t in a.rest if t != "--"]
-        if a.cmd == "run":
-            run(a.name, a.gpu, rest, a.cpu, a.memory, a.max_minutes)
-        else:
-            sweep(a.name, a.gpu, rest, a.ids, a.shards, a.cpu, a.memory, a.max_minutes)
+    a = ap.parse_args(argv)
+    if a.cmd in ("run", "sweep") and not rest:
+        ap.error("missing `-- SCRIPT [args]`")
+    return a, rest
+
+
+def main() -> None:
+    a, rest = parse(sys.argv[1:])
+    if a.cmd == "run":
+        run(a.name, a.gpu, rest, a.cpu, a.memory, a.max_minutes)
+    elif a.cmd == "sweep":
+        sweep(a.name, a.gpu, rest, a.ids, a.shards, a.cpu, a.memory, a.max_minutes)
     elif a.cmd == "pull":
         dest = ROOT / "results"
         dest.mkdir(exist_ok=True)
