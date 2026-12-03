@@ -27,8 +27,15 @@ DEFAULT_CPU, DEFAULT_MEM_GB = 2.0, 12  # container size per job; override per jo
 def job_price(gpu: str, cpu: float = DEFAULT_CPU, mem_gb: float = DEFAULT_MEM_GB) -> float:
     """$/h of one job: GPU plus the reserved CPU and memory."""
     return PRICE.get(gpu, 0.0) + cpu * CPU_PRICE + mem_gb * MEM_PRICE
-REQS = [ln.split("#")[0].strip() for ln in (ROOT / "requirements.txt").read_text().splitlines()]
-REQS = [r for r in REQS if r and r != "pytest"]
+
+
+# Inside the container this file is /root/modal_app.py, so ROOT is "/" and there is no requirements.txt:
+# the image is only *defined* locally; remotely the definition just has to import without touching files.
+if modal.is_local():
+    REQS = [ln.split("#")[0].strip() for ln in (ROOT / "requirements.txt").read_text().splitlines()]
+    REQS = [r for r in REQS if r and r != "pytest"]
+else:
+    REQS = []
 UPLOAD_IGNORE = [".venv", ".git", "**/.git", "**/__pycache__", "results", "data", "third_party/Looped-DiT/assets"]
 
 app = modal.App(APP_NAME)
