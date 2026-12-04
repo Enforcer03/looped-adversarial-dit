@@ -1,6 +1,6 @@
 """Run directory, flat JSONL metrics (flushed per batch), resume keys, summary CSV, tensors, PNG grids.
 
-results/<branch>/<YYYYMMDD_HHMMSS>/{config.json, metrics.jsonl, summary.csv, tensors/, qualitative/}
+results/<experiment>/<YYYYMMDD_HHMMSS>_<6 hex>/{config.json, metrics.jsonl, summary.csv, tensors/, qualitative/}
 """
 
 from __future__ import annotations
@@ -9,6 +9,7 @@ import json
 import math
 import os
 import time
+import uuid
 from pathlib import Path
 
 import numpy as np
@@ -50,9 +51,12 @@ class RunLogger:
                  key: tuple | None = None):  # fmt: skip
         self.key = tuple(key or KEY)
         self.root = Path(root or common.RESULTS_DIR) / experiment
-        self.dir = self.root / time.strftime("%Y%m%d_%H%M%S")
-        while self.dir.exists():  # two runs in the same second
-            self.dir = self.dir.with_name(self.dir.name + "_1")
+        # Random suffix: parallel containers on a shared volume cannot see each other's uncommitted dirs, so an
+        # exists() check cannot prevent two jobs started in the same second from writing (and, on commit,
+        # overwriting each other's files in) one directory.
+        self.dir = self.root / f"{time.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:6]}"
+        while self.dir.exists():
+            self.dir = self.root / f"{time.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:6]}"
         (self.dir / "tensors").mkdir(parents=True)
         (self.dir / "qualitative").mkdir()
         self.done = self._scan_done()
