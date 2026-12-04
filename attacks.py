@@ -436,6 +436,26 @@ def sdedit(m: Wrapped, x1, noise, text, mask, t0: float = 0.5, steps: int = 50, 
     return x.float().clamp(-1, 1)
 
 
+def sdedit_grad(m: Wrapped, x1, noise, text, mask, t0: float = 0.5, steps: int = 5, cfg: float = 6.0, loops=None,
+                checkpoint: bool = True):  # fmt: skip
+    """Differentiable sdedit() (same Euler/CFG update), for attacks that backprop through the edit.
+
+    checkpoint=True recomputes each Euler step in the backward pass (torch.utils.checkpoint, non-reentrant,
+    which keeps the autocast state), so memory holds one state per step instead of every activation.
+    The caller controls precision with autocast, as for every other forward here.
+    """
+    x = t0 * x1 + (1 - t0) * common.NOISE_SCALE * noise
+    ts = torch.linspace(t0, 1.0, steps + 1).tolist()
+
+    def step(x, i):
+        x0 = cfg_x0(m, x, text, mask, cfg, loops)
+        return x + m.velocity(x0, x, ts[i]) * (ts[i + 1] - ts[i])
+
+    for i in range(steps):
+        x = torch.utils.checkpoint.checkpoint(step, x, i, use_reentrant=False) if checkpoint else step(x, i)
+    return x.float().clamp(-1, 1)
+
+
 # ---------------------------------------------------------------------------
 # Metrics (perceptual nets are loaded lazily; tests use perceptual=False)
 # ---------------------------------------------------------------------------
@@ -468,12 +488,35 @@ class Metrics:
             self._lpips = lpips.LPIPS(net="alex", verbose=False).to(self.device).eval()
         return self._lpips(a.float().to(self.device), b.float().to(self.device)).flatten().cpu()
 
-    @torch.no_grad()
-    def clip_embed(self, x) -> torch.Tensor:
+    def _load_clip(self):
         if self._clip is None:
             from transformers import CLIPModel
 
-            self._clip = CLIPModel.from_pretrained(self.CLIP_ID).to(self.device).eval()
+            self._clip = CLIPModel.from_pretrained(self.CLIP_ID).to(self.device).eval().requires_grad_(False)
+        return self._clip
+
+    @torch.no_grad()
+    def clip_embed(self, x) -> torch.Tensor:
+        return self.clip_embed_grad(x)
+
+    @torch.no_grad()
+    def clip_text(self, captions: list[str]) -> torch.Tensor:
+        """CLIP text features [B, D] (fp32) for prompt-alignment scores."""
+        from transformers import CLIPTokenizer
+
+        tok = CLIPTokenizer.from_pretrained(self.CLIP_ID)
+        t = tok(list(captions), padding=True, truncation=True, max_length=77, return_tensors="pt").to(self.device)
+        return self._load_clip().get_text_features(**t).float()
+
+    def clip_text_sim(self, img, text_feats: torch.Tensor) -> torch.Tensor:
+        """Cosine between CLIP image features of `img` and precomputed text features (NaN without CLIP)."""
+        if not self.perceptual:
+            return torch.full((img.shape[0],), float("nan"))
+        return cos_sim(self.clip_embed(img), text_feats).cpu()
+
+    def clip_embed_grad(self, x) -> torch.Tensor:
+        """clip_embed with gradients flowing back to x (CLIP weights stay frozen)."""
+        self._load_clip()
         mean = torch.tensor([0.48145466, 0.4578275, 0.40821073], device=self.device).view(1, 3, 1, 1)
         std = torch.tensor([0.26862954, 0.26130258, 0.27577711], device=self.device).view(1, 3, 1, 1)
         x = (x.float().to(self.device) + 1) / 2

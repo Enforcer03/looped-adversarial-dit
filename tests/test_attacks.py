@@ -260,3 +260,17 @@ def test_spectral_norm_img_ignores_the_text_block():
     assert torch.all(joint > sigma * 1.5)  # the old joint estimate is dominated by text directions here
     out = f(img, txt)[0]
     assert torch.allclose(kappa, sigma * img.norm(dim=1) / out.norm(dim=1), rtol=1e-5)
+
+
+def test_sdedit_grad_matches_sdedit_and_passes_gradients():
+    m = models.load("tiny")
+    d = common.fake_dataset(2, **models.TINY_DATA)
+    x1 = common.to_model_range(d["images"])
+    n = common.fixed_noise(d["ids"], x1.shape[1:])
+    ref = attacks.sdedit(m, x1, n, d["embeds"], d["masks"], steps=3, cfg=2.0, loops=2)
+    delta = torch.zeros_like(x1, requires_grad=True)
+    for ck in (True, False):
+        out = attacks.sdedit_grad(m, x1 + delta, n, d["embeds"], d["masks"], steps=3, cfg=2.0, loops=2, checkpoint=ck)
+        assert torch.allclose(out, ref, atol=1e-5)
+        (g,) = torch.autograd.grad(out.pow(2).sum(), delta)
+        assert torch.isfinite(g).all() and g.abs().sum() > 0
