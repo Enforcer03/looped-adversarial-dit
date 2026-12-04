@@ -1,6 +1,6 @@
 # Looped vs. stacked flow-matching DiTs: adversarial robustness audit
 
-Zero-training audit of `MiniT2I` B/16 (stacked) vs `sensenova/Looped-DiT-B16` (looped). Brief: `EXPERIMENT_BRIEF.md`; math: `docs/METHOD.md`.
+Zero-training audit of `MiniT2I` B/16 (stacked) vs `sensenova/Looped-DiT-B16` (looped). Brief: `EXPERIMENT_BRIEF.md`; math: `docs/METHOD.md`; **how to run jobs on Modal (setup, submit, exp6): `docs/RUNNING.md`**.
 
 ```bash
 uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -r requirements.txt modal
