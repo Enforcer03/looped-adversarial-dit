@@ -1,0 +1,90 @@
+{
+ "experiment": "exp5-attack-convergence",
+ "args": {
+  "limit": null,
+  "ids": "0:200",
+  "bs": 16,
+  "data": "coco2000.pt",
+  "device": "auto",
+  "tiny": false,
+  "out": null,
+  "model": "minit2i-b16",
+  "loops": "1,4",
+  "t": 0.5,
+  "eps": 4.0,
+  "attacks": "apgd200",
+  "checkpoints": "10,20,50,100,200,300",
+  "attack_dtype": "bf16",
+  "weights": "fp32",
+  "transfer_to": "",
+  "diagnostics": true,
+  "spectral_iters": 20,
+  "no_save_delta": false
+ },
+ "seed": 42,
+ "git_sha": "10c9b1dfc5b8673327ca77dcdc8e6e4a8d31b88d",
+ "git_branch": "exp5-attack-convergence",
+ "git_dirty": "False",
+ "models": [
+  "minit2i-b16"
+ ],
+ "model_meta": {
+  "model_name": "minit2i-b16",
+  "model_id": "MiniT2I/MiniT2I",
+  "checkpoint": "/vol/hf/hub/models--MiniT2I--MiniT2I/snapshots/5b4da2870d1554992670d1005567e9d55b1b37bb/minit2i-b-16/transformer/diffusion_pytorch_model.safetensors",
+  "revision": "5b4da2870d1554992670d1005567e9d55b1b37bb"
+ },
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "torch": "2.15.0+cu132",
+ "attacks": [
+  {
+   "name": "apgd200",
+   "kind": "apgd",
+   "steps": 200,
+   "restarts": 1,
+   "alpha": 0.1,
+   "eta0": 2.0,
+   "momentum": 0.75,
+   "rho": 0.75,
+   "checkpoints": [
+    10,
+    20,
+    50,
+    100,
+    200
+   ],
+   "dtype": "bf16"
+  }
+ ],
+ "objective": "vel: ||v(x_t+d) - v(x_t)||^2",
+ "space": "xt",
+ "box": null,
+ "attack_dtype": "bf16",
+ "eval_dtype": "bf16 autocast",
+ "weights": "fp32",
+ "eps_units": "1/255 of [0,1]; radius 2*eps",
+ "checkpoint_semantics": "best-so-far after k steps per restart, max over restarts",
+ "dataset": "/vol/data/coco2000.pt",
+ "n_samples": 200,
+ "first_id": 107554,
+ "last_id": 26926,
+ "dataset_sha256": "e91db1a44a7ce6e1f2c158d3d67bb6f6b7e570b88c1f0303c830dcaa0c349218",
+ "started": "2026-12-04 06:04:49",
+ "resumed_keys": 0,
+ "row_key": [
+  "sample_id",
+  "model_name",
+  "loops_src",
+  "loops_tgt",
+  "eps",
+  "t",
+  "tag",
+  "attack",
+  "objective",
+  "space",
+  "step",
+  "restart",
+  "sde_steps",
+  "pair"
+ ]
+}
