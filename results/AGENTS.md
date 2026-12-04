@@ -21,6 +21,9 @@ results/
       full/          other 168 images. summary.csv is all 200
     steps-50/        all 200 images at 50 SDEdit steps
   exp4/              all 200 images
+  exp5-attack-convergence/   11 shard runs, 4 arms x 1000 images (coco2000 positions 0-999); analysis/
+  jobs.vedumrajkar.json      Modal calls for exp5 and later on the vedumrajkar account
+  bench/                     (volume only) GPU throughput probe used to choose H100 at bs 16
 ```
 
 A run folder contains `config.json`, `metrics.jsonl`, usually `summary.csv`, and sometimes `tensors/` and `qualitative/`. `summary.csv` is mean, std, and count per group. A line that starts with `# pivot:` is a second table appended under the group table. Pivot matrices are also stored as `pivot_<metric>.csv` when that experiment writes them.
@@ -108,6 +111,50 @@ The same split as experiment 3 applies: `div_vel` is at `x_t + δ`, while the im
 
 `qualitative/` has 20 grids, the `qual_ids`. `PANELS.txt` is `clean | adv | R1(clean) | R4(clean) | R1(adv) | R4(adv)`.
 
+## Experiment 5
+
+Question: do the exp1/exp3 orderings survive a converged attack? One configuration on many images: t = 0.5, ε = 4/255,
+objective exactly exp1's (`||v(x_t+δ) − v(x_t)||²`, δ in x_t space, no box), APGD 200 steps × 1 restart
+(`attack = apgd200`), restart 0 from exp1's start salt. Arms: `b16` at L = 1, 4, 6 and `minit2i-b16`, each on dataset
+positions 0–999 of `coco2000.pt` (ids 0–199 are the exp1–4 images, in the same order). H100, batch size 16, bf16
+autocast, fp32 weights. Run on a different Modal account from exp1–4 (`jobs.vedumrajkar.json`).
+
+`exp5-attack-convergence/` holds 11 run directories, one per (arm, id shard), named `<timestamp>_<6 hex>`. Shards with
+`ids` 0:200 in `config.json` also ran `--diagnostics`. Concatenate every `metrics.jsonl`; no key repeats across
+directories. `analysis/` was written by `exp5_analysis.py` (branch `exp5-attack-convergence`) from all of them.
+
+Row identity is `KEY_V2`: the exp1–4 key plus `attack, objective, space, step, restart, sde_steps, pair`
+(the key is also in each `config.json` as `row_key`).
+
+- `objective = vel`: white-box rows, one per checkpoint `step` ∈ {10, 20, 50, 100, 200}. The metrics are taken at the
+  best-so-far δ after that many steps. Fields per checkpoint: `x0_mse` (the comparison metric), `vel_mse`,
+  `trivial_mse`, `vel_cos_sim`, `loss`. Repeated on every checkpoint row: `loss_at_*`, `rel_gain_last25`,
+  `converged` (< 1% gain over the last 25% of steps), `n_halvings`, `best_restart`, `nan_flag`, `linf_ok`.
+  Step-200 rows also have:
+  - `loss_last` (last iterate);
+  - stage profiles `hnorm_*`, `gamma_*`, `gamma_rel_*` (stage = pre, core1..coreL, final);
+  - `rho_pass{r}` = `gamma_rel` at the end of core pass r over pass r−1;
+  - on diagnostic shards only: `sn_joint_loop{r}` (the old joint (img, txt) norm), `sn_img_loop{r}` (image stream
+    only) and `kappa_img_loop{r}` (`sn_img` · ‖h_in‖/‖h_out‖).
+  MiniT2I has no loops; its "core" is the same 5-block span.
+- `objective = transfer`: the step-200 δ of `loops_src` evaluated at `loops_tgt` (L1 → 4, 6; L4 → 1, 6; L6 → 1, 4).
+  Velocity split, `gamma_rel_*` and `rho_pass*` at the target depth. L1 → 6 is the erasure test.
+
+Tensors per run: `tensors/traces/<tag>__<first id>.npz` (per-sample `trace_ps`, `best_ps`, `eta_ps`, shape
+[B, 201]) and `tensors/profiles/<tag>__<first id>.npz` (`hnorm`, `gamma`, `gamma_rel`, shape [B, depth]). The
+step-200 δs (fp16, `tensors/deltas/<delta_tag>/<id>.pt`, about 6 GB) were **not** pulled into git. They are on
+the `looped-adv` volume of the vedumrajkar workspace under `results/exp5-attack-convergence/<run>/tensors/deltas/`,
+readable with `common.find_delta`.
+
+Calibration (32 ids, APGD 300 × 2 restarts plus pgd20, all four arms) is not in this tree. It is on the same volume:
+`results/calibration2/` holds L1 and MiniT2I, and the L4 and L6 rows are in `results/calibration/`. In
+`results/calibration/` two jobs per directory overwrote each other's files (run directories collided before they
+got random suffixes). Use only its `b16` L = 4 and 6 rows, and ignore its `config.json`.
+
+Comparisons with exp1 are paired by `sample_id` on ids 0–199 only. A pgd20 rerun of exp1 on the new account matched
+exp1's start loss to 0.3%, but its 20-step endpoints scatter per image (median |Δ| about 6%): sign-PGD at 20 steps
+is sensitive to hardware numerics.
+
 ## jobs.json
 
 Local manifest of the Modal calls, in submission order. It is not produced by the experiment scripts. Fields are `name`, `id` (a Modal function-call id), `gpu` (what was requested; the machine in `config.json` can differ), `argv`, git sha, and `submitted` in IST.
@@ -123,3 +170,4 @@ Names that correspond to folders here: `exp1-spectral` and `exp1-depth` both wro
 - PNG renders for experiment 1 and experiment 3.
 - δ tensors for experiment 1 at any point other than t = 0.5, ε = 4.
 - Loop counts other than L = 4 for experiment 2, and ε other than 4 for experiments 3 and 4.
+- Experiment 5 δ tensors and calibration runs (on the vedumrajkar volume, see Experiment 5).
