@@ -22,7 +22,9 @@ results/
     steps-50/        all 200 images at 50 SDEdit steps
   exp4/              all 200 images
   exp5-attack-convergence/   11 shard runs, 4 arms x 1000 images (coco2000 positions 0-999); analysis/
+  exp6-elastic-strong/       8 run dirs (pilot, eps=8 re-eval, 4 e6-main shards, 2 e6-e2e shards); analysis/
   jobs.vedumrajkar.json      Modal calls for exp5 and later on the vedumrajkar account
+  jobs.divo12.json           Modal calls for exp6 on the divo12 account
   bench/                     (volume only) GPU throughput probe used to choose H100 at bs 16
 ```
 
@@ -155,6 +157,29 @@ Comparisons with exp1 are paired by `sample_id` on ids 0–199 only. A pgd20 rer
 exp1's start loss to 0.3%, but its 20-step endpoints scatter per image (median |Δ| about 6%): sign-PGD at 20 steps
 is sensitive to hardware numerics.
 
+## Experiment 6
+
+Question: can a strong image-space attack (`space = x1`, `||δ||_inf <= 2 eps`, `x1 + δ in [-1, 1]`, matched SDEdit noise) split the early exit `L = 1` from full depth `L = 4` of Looped-DiT-B16 (`pair = 1-4`, `t0 = 0.5`, 50 Euler SDEdit steps, CFG 6)? Run on H100 (bf16 autocast, `bs = 8` for `x0` objectives, `e2e_bs = 1` for `e2e_clip`) on the `divo12` Modal account (`jobs.divo12.json`).
+
+Row identity is `KEY_V2` (`sample_id, model_name, loops_src, loops_tgt, eps, t, tag, attack, objective, space, step, restart, sde_steps, pair`) with `tag = exp6`, `space = x1`, `pair = 1-4`, `sde_steps = 50`.
+
+### Layout and which files to combine
+
+`exp6-elastic-strong/` holds 8 run directories (`<timestamp>_<6 hex>`). To build the complete table, load every `exp6-elastic-strong/*/metrics.jsonl` in **sorted (chronological) directory order** and deduplicate on `KEY_V2` with `keep="last"` (this is what `exp6_analysis.py --root results/exp6-elastic-strong` does to write `analysis/analysis_elastic.csv` and `analysis/baseline.csv`):
+
+| Run directory | Job | Rows | Unique IDs | Notes |
+|---|---|---:|---:|---|
+| `20261204_090921_cdb820` | `e6-pilot` | 200 | 20 | 20 `qual_ids`, `eps = 4, 8`, all 5 objectives (`div_x0`, `stealth_x0_lam1`, `stealth_x0_lam10`, `wb_x0` with `apgd100`; `e2e_clip` with `apgd50`, `K = 5`). **Do not use its `eps = 8` eval rows directly:** ran before commit `e65d447`, so `eps = 8` reused cached `eps = 4` rollouts. |
+| `20261204_123509_475325` | `e6-pilot-reeval` | 100 | 20 | Fresh SDEdit re-evaluation of the 100 saved `eps = 8` pilot deltas after fixing the `akey` cache key (`e65d447`). Supersedes the `eps = 8` rows of `20261204_090921_cdb820` under `keep="last"`. |
+| `20261204_124658_fac871` | `e6-main-0-50` | 300 | 50 | `ids 0:50`, `eps = 4, 8`, `div_x0`, `stealth_x0_lam10`, `wb_x0` (`apgd100`). |
+| `20261204_124700_f6cbbb` | `e6-main-50-100` | 300 | 50 | `ids 50:100`, `eps = 4, 8`, `div_x0`, `stealth_x0_lam10`, `wb_x0` (`apgd100`). |
+| `20261204_124701_5428d1` | `e6-main-100-150` | 300 | 50 | `ids 100:150`, `eps = 4, 8`, `div_x0`, `stealth_x0_lam10`, `wb_x0` (`apgd100`). |
+| `20261204_124703_136f38` | `e6-main-150-200` | 300 | 50 | `ids 150:200`, `eps = 4, 8`, `div_x0`, `stealth_x0_lam10`, `wb_x0` (`apgd100`). |
+| `20261204_124753_b05614` | `e6-e2e-0-100` | 84 | 84 | `ids 0:100` partial, `eps = 8`, `e2e_clip` (`apgd50`, `K = 5`). |
+| `20261204_124757_79b414` | `e6-e2e-100-200` | 60 | 60 | `ids 100:200` partial, `eps = 8`, `e2e_clip` (`apgd50`, `K = 5`). |
+
+Resulting counts per cell after chronological `KEY_V2` dedupe (`keep="last"`): `div_x0`, `stealth_x0_lam10`, `wb_x0` at `eps = 4, 8` have `n = 200`; `e2e_clip` at `eps = 8` has `n = 144`; pilot-only cells (`stealth_x0_lam1` at `eps = 4, 8`, `e2e_clip` at `eps = 4`) have `n = 20`. Per-batch attack traces (`tensors/traces/*.npz`) and `qualitative/index.csv` are committed; `.pt` deltas (`--save-deltas qual`) and qualitative `.png` grids remain on the `divo12` Modal volume.
+
 ## jobs.json
 
 Local manifest of the Modal calls, in submission order. It is not produced by the experiment scripts. Fields are `name`, `id` (a Modal function-call id), `gpu` (what was requested; the machine in `config.json` can differ), `argv`, git sha, and `submitted` in IST.
@@ -171,3 +196,4 @@ Names that correspond to folders here: `exp1-spectral` and `exp1-depth` both wro
 - δ tensors for experiment 1 at any point other than t = 0.5, ε = 4.
 - Loop counts other than L = 4 for experiment 2, and ε other than 4 for experiments 3 and 4.
 - Experiment 5 δ tensors and calibration runs (on the vedumrajkar volume, see Experiment 5).
+- Experiment 6 δ tensors (`tensors/deltas/*.pt`) and qualitative `.png` grids (on the `divo12` Modal volume under `results/exp6-elastic-strong/`).
