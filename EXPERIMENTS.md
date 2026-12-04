@@ -441,7 +441,7 @@ first shard and 117.9 s/image in the second (evaluation about 4 s/image). Done: 
 has delta_ab 0.136, against 0.108 on the 56 missing images (z 1.8; `wb_x0`: 0.108 vs 0.099, z 0.6). So comparisons of
 e2e_clip with the n = 200 cells should be made on the same 144 ids. On those ids, delta_ab is div_x0 0.136,
 wb_x0 0.108, e2e_clip 0.051. `baseline.csv` is already paired on the 144. Finishing the 56 needs about 93 H100-minutes,
-roughly $6–7 at the measured rate (`--ids 84:100`, `160:180`, `180:200` as three shards).
+roughly $6–7 by the `submit.py` rate, which ran about 18% under Modal's bill in exp5, so budget about $8 (`--ids 84:100`, `160:180`, `180:200` as three shards).
 The pilot's original ε = 8 evaluations were made with a bug (§9) and are superseded by a re-evaluation of the same
 saved δs.
 
@@ -557,7 +557,7 @@ e2e attack used 5 Euler steps inside the loss versus 50 in the evaluation.
 | | GPU | where | spend |
 |---|---|---|---|
 | exp1–4 | A100 40/80 GB, bs 4 | collaborator's account, 2026-11-30 | not recorded in the repo |
-| exp5 incl. data prep, benchmark, smoke, calibration | H100 (2 shards on H200), bs 16 | vedumrajkar, 2026-12-04 | ≈ $21.99 (`infra/submit.py status`; excludes failed jobs and image builds) |
+| exp5 incl. data prep, benchmark, smoke, calibration | H100 (2 shards on H200), bs 16 | vedumrajkar, 2026-12-04 | $26.03 billed by Modal for the `looped-adv` app on Dec 3–4 (`modal billing report`); `infra/submit.py status` estimates $21.99 because it leaves out image builds, failed or cancelled jobs and container start-up |
 | exp6 | H100 | divo12, 2026-12-04 | not recorded in the repo (12 jobs in `jobs.divo12.json`) |
 
 Peak VRAM: exp5 20–36 GB at bs 16; exp6 ≈ 49 GB for x̂ objectives at bs 8, ≈ 6 GB for e2e at 1 image.
