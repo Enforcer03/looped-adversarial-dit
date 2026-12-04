@@ -241,7 +241,7 @@ def main() -> None:
                     tic = time.time()
                     d = res["delta"].float()
                     x_adv = (x1 + d).clamp(*box)
-                    akey = ("adv", obj, "wb" if obj == "wb_x0" else f"{a}-{b}")
+                    akey = ("adv", e, obj, "wb" if obj == "wb_x0" else f"{a}-{b}")
                     ra_c, rb_c = rollout("clean", x1, a), rollout("clean", x1, b)
                     ra_a, rb_a = rollout(akey, x_adv, a), rollout(akey, x_adv, b)
                     ra_r, rb_r = rollout(("rand", e), x_rand, a), rollout(("rand", e), x_rand, b)

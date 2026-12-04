@@ -63,3 +63,14 @@ def test_exp6_qual_only_and_rejects_bad_inputs(tmp_path):
         r = subprocess.run([sys.executable, str(common.ROOT / "exp6_elastic.py"), "--tiny", "--limit", "2", "--device", "cpu",
                             "--out", str(tmp_path), *bad], capture_output=True, text=True, cwd=common.ROOT)  # fmt: skip
         assert r.returncode != 0
+
+
+def test_exp6_eps_rollout_cache_not_shared(tmp_path):
+    _run("exp6_elastic.py", "--tiny", "--limit", "2", "--bs", "2", "--pairs", "1-4", "--eps", "4,8",
+         "--objectives", "div_x0", "--x0-attack", "pgd2", "--sde-steps", "2", "--save-deltas", "none",
+         "--device", "cpu", "--out", str(tmp_path))  # fmt: skip
+    df = pd.read_json(next((tmp_path / "exp6-elastic-strong").iterdir()) / "metrics.jsonl", lines=True)
+    e4 = df[np.isclose(df.eps, 4 / 255)].sort_values("sample_id")
+    e8 = df[np.isclose(df.eps, 8 / 255)].sort_values("sample_id")
+    assert len(e4) == 2 and len(e8) == 2
+    assert not np.allclose(e4.psnr_a_self.to_numpy(float), e8.psnr_a_self.to_numpy(float))
