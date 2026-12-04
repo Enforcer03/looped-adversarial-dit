@@ -92,3 +92,11 @@ def test_key_v2_separates_rows_that_differ_only_in_sde_steps_or_step():
     assert lg.is_done(**base, attack="apgd", step=20) and not lg.is_done(**base, attack="apgd", step=50)
     assert len(lg.rows()) == 4  # a KEY-only dedupe would have collapsed these to 2
     assert logger.row_key({**base, "sde_steps": 25}) == logger.row_key({**base, "sde_steps": 50})  # legacy KEY
+
+
+def test_run_dirs_are_unique_even_when_started_in_the_same_second(monkeypatch):
+    import time
+
+    monkeypatch.setattr(time, "strftime", lambda fmt, *a: "20260101_000000" if "%H" in fmt else "2026-01-01")
+    dirs = {RunLogger("expU", {}).dir.name for _ in range(5)}
+    assert len(dirs) == 5 and all(d.startswith("20260101_000000_") for d in dirs)
