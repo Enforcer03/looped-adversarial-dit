@@ -1,0 +1,21 @@
+reeval dir /vol/results/exp6-elastic-strong/20261204_123509_475325 | 20 qual ids | eps=8.0
+/usr/local/lib/python3.11/site-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.11/site-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+  div_x0 eps=8 ids 107554..517687: lpips_ab adv 0.400 clean 0.217 | self a 0.408 b 0.419 | eval 9.5s
+  stealth_x0_lam1 eps=8 ids 107554..517687: lpips_ab adv 0.351 clean 0.217 | self a 0.415 b 0.214 | eval 9.5s
+  stealth_x0_lam10 eps=8 ids 107554..517687: lpips_ab adv 0.217 clean 0.217 | self a 0.005 b 0.008 | eval 9.5s
+  wb_x0 eps=8 ids 107554..517687: lpips_ab adv 0.269 clean 0.217 | self a 0.665 b 0.755 | eval 9.5s
+  e2e_clip eps=8 ids 107554..517687: lpips_ab adv 0.275 clean 0.217 | self a 0.240 b 0.231 | eval 9.5s
+  div_x0 eps=8 ids 83531..219440: lpips_ab adv 0.335 clean 0.210 | self a 0.360 b 0.360 | eval 9.5s
+  stealth_x0_lam1 eps=8 ids 83531..219440: lpips_ab adv 0.348 clean 0.210 | self a 0.390 b 0.193 | eval 9.5s
+  stealth_x0_lam10 eps=8 ids 83531..219440: lpips_ab adv 0.207 clean 0.210 | self a 0.008 b 0.006 | eval 9.5s
+  wb_x0 eps=8 ids 83531..219440: lpips_ab adv 0.331 clean 0.210 | self a 0.691 b 0.760 | eval 9.5s
+  e2e_clip eps=8 ids 83531..219440: lpips_ab adv 0.270 clean 0.210 | self a 0.180 b 0.161 | eval 9.5s
+  div_x0 eps=8 ids 477805..533145: lpips_ab adv 0.453 clean 0.225 | self a 0.407 b 0.401 | eval 5.3s
+  stealth_x0_lam1 eps=8 ids 477805..533145: lpips_ab adv 0.402 clean 0.225 | self a 0.598 b 0.366 | eval 5.4s
+  stealth_x0_lam10 eps=8 ids 477805..533145: lpips_ab adv 0.212 clean 0.225 | self a 0.109 b 0.038 | eval 5.4s
+  wb_x0 eps=8 ids 477805..533145: lpips_ab adv 0.307 clean 0.225 | self a 0.616 b 0.693 | eval 5.4s
+  e2e_clip eps=8 ids 477805..533145: lpips_ab adv 0.248 clean 0.225 | self a 0.292 b 0.277 | eval 5.4s
+done: /vol/results/exp6-elastic-strong/20261204_123509_475325/summary.csv

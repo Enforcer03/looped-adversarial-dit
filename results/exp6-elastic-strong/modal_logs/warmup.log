@@ -1,0 +1,3 @@
+cached b16: 258.1M params, /vol/hf/hub/models--sensenova--Looped-DiT-B16/snapshots/7436a1994bc9d0d8d176525d0dad2be458fbe4df/looped-dit-b16.pt (18s)
+cached minit2i-b16: 258.1M params, /vol/hf/hub/models--MiniT2I--MiniT2I/snapshots/5b4da2870d1554992670d1005567e9d55b1b37bb/minit2i-b-16/transformer/diffusion_pytorch_model.safetensors (6s)
+cached b32: 260.2M params, /vol/hf/hub/models--sensenova--Looped-DiT-B32/snapshots/83a623e2d2e34d47e4f118dae84726901c5640df/looped-dit-b32.pt (7s)
