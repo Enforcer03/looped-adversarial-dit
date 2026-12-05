@@ -1,0 +1,33 @@
+{
+ "job": {
+  "name": "warmup",
+  "id": "fc-01M8YK5Y6X9NGB0A8Q9RZCYZBH",
+  "gpu": "A100-40GB",
+  "cpu": 2.0,
+  "mem_gb": 12,
+  "max_minutes": null,
+  "argv": [
+   "--gpu",
+   "T4",
+   "--cpu",
+   "2",
+   "--memory",
+   "8",
+   "--max-minutes",
+   "30",
+   "models.py",
+   "--download",
+   "b16,minit2i-b16,b32"
+  ],
+  "LADV_GIT_SHA": "e7a5525d2b696a028816234b4f9ff7555deac192",
+  "LADV_GIT_BRANCH": "main",
+  "LADV_GIT_DIRTY": "False",
+  "submitted": "2026-12-04 00:08:00"
+ },
+ "result": {
+  "rc": 2,
+  "wall_s": 0.04311084747314453,
+  "device": "NVIDIA A100-SXM4-40GB",
+  "tail": "unknown option --gpu\nusage: /usr/local/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+ }
+}

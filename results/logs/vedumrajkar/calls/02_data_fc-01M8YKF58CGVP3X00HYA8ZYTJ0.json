@@ -1,0 +1,33 @@
+{
+ "job": {
+  "name": "data",
+  "id": "fc-01M8YKF58CGVP3X00HYA8ZYTJ0",
+  "gpu": "A100-40GB",
+  "cpu": 2.0,
+  "mem_gb": 12,
+  "max_minutes": null,
+  "argv": [
+   "--gpu",
+   "L4",
+   "--cpu",
+   "4",
+   "--memory",
+   "16",
+   "--max-minutes",
+   "45",
+   "prepare_data.py",
+   "--n",
+   "200,2000"
+  ],
+  "LADV_GIT_SHA": "5953ef263b2628fad29e32e10eaaaf28da8f1a70",
+  "LADV_GIT_BRANCH": "main",
+  "LADV_GIT_DIRTY": "False",
+  "submitted": "2026-12-04 00:13:02"
+ },
+ "result": {
+  "rc": 2,
+  "wall_s": 0.040901899337768555,
+  "device": "NVIDIA A100-SXM4-40GB",
+  "tail": "unknown option --gpu\nusage: /usr/local/bin/python [option] ... [-c cmd | -m mod | file | -] [arg] ...\nTry `python -h' for more information.\n"
+ }
+}

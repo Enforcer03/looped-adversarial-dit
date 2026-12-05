@@ -1,0 +1,39 @@
+{
+ "job": {
+  "name": "smoke-b16-repro",
+  "id": "fc-01M8YMJEK0RK1VPK8Y0VBRM96Z",
+  "gpu": "H100",
+  "cpu": 2,
+  "mem_gb": 12,
+  "max_minutes": 20,
+  "argv": [
+   "exp5_convergence.py",
+   "--model",
+   "b16",
+   "--loops",
+   "1,4",
+   "--attacks",
+   "pgd20",
+   "--checkpoints",
+   "20",
+   "--ids",
+   "0:8",
+   "--bs",
+   "4",
+   "--no-save-delta",
+   "--out",
+   "/vol/results/smoke"
+  ],
+  "LADV_GIT_SHA": "f0c28fa3eb3231c44da02121412fcab1cef58f39",
+  "LADV_GIT_BRANCH": "exp5-attack-convergence",
+  "LADV_GIT_DIRTY": "False",
+  "LADV_MAX_MINUTES": "20",
+  "submitted": "2026-12-04 00:32:19"
+ },
+ "result": {
+  "rc": 0,
+  "wall_s": 41.20521283149719,
+  "device": "NVIDIA H100 80GB HBM3",
+  "tail": "run dir /vol/results/smoke/exp5-attack-convergence/20261203_190244 (0 rows already logged) | b16 L=[1, 4] t=0.5 eps=4/255 attacks=['pgd20'] ids [107554]..[517687] (8)\n  b16 L=1 pgd20 ids 107554..230166: loss 20:9414 | conv 0.00 | x0_mse 0.0029 | 3.8s+0.1s 4.7GB\n  b16 L=4 pgd20 ids 107554..230166: loss 20:1.757e+04 | conv 0.00 | x0_mse 0.006064 | 3.2s+0.2s 8.6GB\n  b16 L=1 pgd20 ids 210299..517687: loss 20:7328 | conv 0.00 | x0_mse 0.00216 | 1.7s+0.1s 4.7GB\n  b16 L=4 pgd20 ids 210299..517687: loss 20:9096 | conv 0.00 | x0_mse 0.002905 | 3.1s+0.2s 8.6GB\ndone: /vol/results/smoke/exp5-attack-convergence/20261203_190244/summary.csv\n"
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "job": {
+  "name": "data",
+  "id": "fc-01M8YM20KGAHFR0A7GYC2RQTZ0",
+  "gpu": "L4",
+  "cpu": 4.0,
+  "mem_gb": 16.0,
+  "max_minutes": 45.0,
+  "argv": [
+   "prepare_data.py",
+   "--n",
+   "200,2000"
+  ],
+  "LADV_GIT_SHA": "6068794189b27f74700fd67bf5d7917641fa1135",
+  "LADV_GIT_BRANCH": "main",
+  "LADV_GIT_DIRTY": "False",
+  "LADV_MAX_MINUTES": "45.0",
+  "submitted": "2026-12-04 00:23:20"
+ },
+ "result": {
+  "rc": 0,
+  "wall_s": 304.04379892349243,
+  "device": "NVIDIA L4",
+  "tail": "fetched 2000 images\nwrote /vol/data/coco200.pt: images (200, 3, 512, 512), embeds (200, 256, 1024) torch.bfloat16, mean prompt tokens 14.5, ids [107554, 21167, 260657]..., qual_ids [107554, 21167, 260657, 230166, 210299]...\nwrote /vol/data/coco2000.pt: images (2000, 3, 512, 512), embeds (2000, 256, 1024) torch.bfloat16, mean prompt tokens 14.5, ids [107554, 21167, 260657]..., qual_ids [107554, 21167, 260657, 230166, 210299]...\n"
+ }
+}

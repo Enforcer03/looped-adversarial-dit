@@ -1,0 +1,37 @@
+{
+ "job": {
+  "name": "main-L1-0-200",
+  "id": "fc-01M8ZTF4FRZ0ZRNVG7JQZHQ4M0",
+  "gpu": "H100",
+  "cpu": 2,
+  "mem_gb": 12,
+  "max_minutes": 75,
+  "argv": [
+   "exp5_convergence.py",
+   "--bs",
+   "16",
+   "--attacks",
+   "apgd200",
+   "--model",
+   "b16",
+   "--loops",
+   "1",
+   "--transfer-to",
+   "4,6",
+   "--ids",
+   "0:200",
+   "--diagnostics"
+  ],
+  "LADV_GIT_SHA": "10c9b1dfc5b8673327ca77dcdc8e6e4a8d31b88d",
+  "LADV_GIT_BRANCH": "exp5-attack-convergence",
+  "LADV_GIT_DIRTY": "False",
+  "LADV_MAX_MINUTES": "75",
+  "submitted": "2026-12-04 11:34:36"
+ },
+ "result": {
+  "rc": 0,
+  "wall_s": 634.6624891757965,
+  "device": "NVIDIA H100 80GB HBM3",
+  "tail": "run dir /vol/results/exp5-attack-convergence/20261204_060451_e21c69 (0 rows already logged) | b16 L=[1] t=0.5 eps=4/255 attacks=['apgd200'] ids [107554]..[26926] (200)\n/usr/local/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n  warnings.warn(\n  b16 L=1 apgd200 ids 107554..219440: loss 10:2.978e+04 20:8.099e+04 50:1.148e+05 100:1.269e+05 200:1.285e+05 | conv 0.94 | x0_mse 0.04236 | 34.4s+16.5s 20.4GB\n  b16 L=1 apgd200 ids 477805..262938: loss 10:3.078e+04 20:5.956e+04 50:7.468e+04 100:8.683e+04 200:9.412e+04 | conv 0.88 | x0_mse 0.03119 | 32.5s+16.1s 20.4GB\n  b16 L=1 apgd200 ids 150649..358427: loss 10:3.39e+04 20:7.135e+04 50:1.001e+05 100:1.026e+05 200:1.042e+05 | conv 1.00 | x0_mse 0.0346 | 32.5s+16.1s 20.4GB\n  b16 L=1 apgd200 ids 75612..430875: loss 10:2.264e+04 20:5.545e+04 50:9.864e+04 100:1.166e+05 200:1.283e+05 | conv 0.88 | x0_mse 0.04226 | 32.8s+16.1s 20.4GB\n  b16 L=1 apgd200 ids 346638..529528: loss 10:2.932e+04 20:5.198e+04 50:7.711e+04 100:8.061e+04 200:8.128e+04 | conv 1.00 | x0_mse 0.02753 | 32.7s+16.1s 20.4GB\n  b16 L=1 apgd200 ids 206411..436883: loss 10:2.669e+04 20:6.126e+04 50:9.774e+04 100:1.022e+05 200:1.041e+05 | conv 0.94 | x0_mse 0.03471 | 32.4s+16.1s 20.4GB\n  b16 L=1 apgd200 ids 137727..87144: loss 10:3.762e+04 20:7.314e+04 50:1.122e+05 100:1.221e+05 200:1.315e+05 | conv 0.81 | x0_mse 0.04324 | 32.5s+16.1s 20.4GB\n  b16 L=1 apgd200 ids 42889..110784: loss 10:2.52e+04 20:5.028e+04 50:7.07e+04 100:8.372e+04 200:8.533e+04 | conv 0.88 | x0_mse 0.0285 | 32.5s+16.1s 20.4GB\n  b16 L=1 apgd200 ids 509260..580294: loss 10:2.55e+04 20:7.161e+04 50:8.997e+04 100:9.447e+04 200:9.779e+04 | conv 1.00 | x0_mse 0.03281 | 32.5s+16.1s 20.4GB\n  b16 L=1 apgd200 ids 186637..226984: loss 10:2.366e+04 20:5.012e+04 50:7.776e+04 100:7.988e+04 200:8.126e+04 | conv 1.00 | x0_mse 0.0273 | 33.3s+16.2s 20.4GB\n  b16 L=1 apgd200 ids 540466..512194: loss 10:3.068e+04 20:6.524e+04 50:9.507e+04 100:1.041e+05 200:1.063e+05 | conv 0.88 | x0_mse 0.0354 | 32.8s+16.2s 20.4GB\n  b16 L=1 apgd200 ids 188439..216636: loss 10:3.702e+04 20:7.216e+04 50:9.567e+04 100:9.841e+04 200:9.952e+04 | conv 1.00 | x0_mse 0.03331 | 32.6s+16.2s 20.4GB\n  b16 L=1 apgd200 ids 561889..26926: loss 10:5.353e+04 20:8.686e+04 50:1.035e+05 100:1.056e+05 200:1.066e+05 | conv 0.88 | x0_mse 0.03559 | 18.8s+8.7s 10.7GB\ndone: /vol/results/exp5-attack-convergence/20261204_060451_e21c69/summary.csv\n"
+ }
+}

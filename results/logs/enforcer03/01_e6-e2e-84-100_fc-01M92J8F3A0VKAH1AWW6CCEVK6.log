@@ -1,0 +1,24 @@
+2026-12-05 13:09:09+05:30 [t+14s] run dir /vol/results/exp6-elastic-strong/20261205_073909_e4d894 (0 rows already logged) | b16 pairs=1-4 eps=[8.0] objectives=['e2e_clip'] ids 16
+2026-12-05 13:16:23+05:30 [t+449s] /usr/local/lib/python3.11/site-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+2026-12-05 13:16:23+05:30 [t+449s]   warnings.warn(
+2026-12-05 13:16:23+05:30 [t+449s] /usr/local/lib/python3.11/site-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+2026-12-05 13:16:23+05:30 [t+449s]   warnings.warn(msg)
+2026-12-05 13:16:23+05:30 [t+449s] Downloading: "https://download.pytorch.org/models/alexnet-owt-7be5be79.pth" to /vol/torch/hub/checkpoints/alexnet-owt-7be5be79.pth
+2026-12-05 13:16:24+05:30 [t+449s] 
+2026-12-05 13:16:24+05:30 [t+449s]   0%|          | 0.00/233M [00:00<?, ?B/s]
+2026-12-05 13:16:24+05:30 [t+449s]   6%|▋         | 14.6M/233M [00:00<00:01, 152MB/s]
+2026-12-05 13:16:24+05:30 [t+449s]  16%|█▌        | 36.4M/233M [00:00<00:01, 196MB/s]
+2026-12-05 13:16:24+05:30 [t+449s]  25%|██▌       | 58.6M/233M [00:00<00:00, 213MB/s]
+2026-12-05 13:16:24+05:30 [t+449s]  35%|███▍      | 81.1M/233M [00:00<00:00, 222MB/s]
+2026-12-05 13:16:24+05:30 [t+450s]  44%|████▍     | 103M/233M [00:00<00:00, 225MB/s] 
+2026-12-05 13:16:24+05:30 [t+450s]  54%|█████▎    | 125M/233M [00:00<00:00, 217MB/s]
+2026-12-05 13:16:24+05:30 [t+450s]  63%|██████▎   | 147M/233M [00:00<00:00, 222MB/s]
+2026-12-05 13:16:24+05:30 [t+450s]  73%|███████▎  | 170M/233M [00:00<00:00, 227MB/s]
+2026-12-05 13:16:25+05:30 [t+450s]  82%|████████▏ | 192M/233M [00:00<00:00, 229MB/s]
+2026-12-05 13:16:25+05:30 [t+450s]  92%|█████████▏| 214M/233M [00:01<00:00, 226MB/s]
+2026-12-05 13:16:25+05:30 [t+450s] 100%|██████████| 233M/233M [00:01<00:00, 221MB/s]
+2026-12-05 13:16:25+05:30 [t+450s]   e2e_clip L1vsL4 eps=8 ids 27768..252776: loss 0.114->0.869 | lpips_ab clean 0.214 adv 0.248 rand 0.210 | self a 0.189 b 0.175 | psnr_ab 26.633->25.548 | 413.5s+18.0s 5.8GB
+2026-12-05 13:23:17+05:30 [t+863s]   e2e_clip L1vsL4 eps=8 ids 61418..297085: loss 0.0997->0.703 | lpips_ab clean 0.238 adv 0.287 rand 0.239 | self a 0.193 b 0.193 | psnr_ab 26.350->25.288 | 395.7s+16.1s 5.9GB
+2026-12-05 13:30:08+05:30 [t+1273s]   e2e_clip L1vsL4 eps=8 ids 199236..436883: loss 0.0446->0.68 | lpips_ab clean 0.257 adv 0.284 rand 0.261 | self a 0.191 b 0.164 | psnr_ab 25.693->24.759 | 393.9s+16.3s 5.9GB
+2026-12-05 13:37:02+05:30 [t+1687s]   e2e_clip L1vsL4 eps=8 ids 137727..533206: loss 0.0615->0.812 | lpips_ab clean 0.230 adv 0.273 rand 0.230 | self a 0.177 b 0.181 | psnr_ab 26.215->24.825 | 397.3s+16.2s 5.9GB
+2026-12-05 13:37:03+05:30 [t+1688s] done: /vol/results/exp6-elastic-strong/20261205_073909_e4d894/summary.csv

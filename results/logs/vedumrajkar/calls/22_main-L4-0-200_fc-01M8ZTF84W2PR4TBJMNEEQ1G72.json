@@ -1,0 +1,37 @@
+{
+ "job": {
+  "name": "main-L4-0-200",
+  "id": "fc-01M8ZTF84W2PR4TBJMNEEQ1G72",
+  "gpu": "H100",
+  "cpu": 2,
+  "mem_gb": 12,
+  "max_minutes": 75,
+  "argv": [
+   "exp5_convergence.py",
+   "--bs",
+   "16",
+   "--attacks",
+   "apgd200",
+   "--model",
+   "b16",
+   "--loops",
+   "4",
+   "--transfer-to",
+   "1,6",
+   "--ids",
+   "0:200",
+   "--diagnostics"
+  ],
+  "LADV_GIT_SHA": "10c9b1dfc5b8673327ca77dcdc8e6e4a8d31b88d",
+  "LADV_GIT_BRANCH": "exp5-attack-convergence",
+  "LADV_GIT_DIRTY": "False",
+  "LADV_MAX_MINUTES": "75",
+  "submitted": "2026-12-04 11:34:40"
+ },
+ "result": {
+  "rc": 0,
+  "wall_s": 1569.5290009975433,
+  "device": "NVIDIA H100 80GB HBM3",
+  "tail": "run dir /vol/results/exp5-attack-convergence/20261204_060456_0a2411 (0 rows already logged) | b16 L=[4] t=0.5 eps=4/255 attacks=['apgd200'] ids [107554]..[26926] (200)\n/usr/local/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n  warnings.warn(\n  b16 L=4 apgd200 ids 107554..219440: loss 10:4.65e+04 20:8.431e+04 50:1.361e+05 100:1.483e+05 200:1.563e+05 | conv 0.75 | x0_mse 0.05143 | 65.9s+59.5s 27.5GB\n  b16 L=4 apgd200 ids 477805..262938: loss 10:2.424e+04 20:4.93e+04 50:7.556e+04 100:8.792e+04 200:1.127e+05 | conv 0.44 | x0_mse 0.0374 | 64.1s+59.0s 27.5GB\n  b16 L=4 apgd200 ids 150649..358427: loss 10:2.559e+04 20:6.003e+04 50:1.002e+05 100:1.1e+05 200:1.179e+05 | conv 0.62 | x0_mse 0.03939 | 64.2s+59.0s 27.5GB\n  b16 L=4 apgd200 ids 75612..430875: loss 10:2.98e+04 20:6.85e+04 50:1.108e+05 100:1.311e+05 200:1.398e+05 | conv 0.75 | x0_mse 0.04607 | 64.2s+59.0s 27.5GB\n  b16 L=4 apgd200 ids 346638..529528: loss 10:2.23e+04 20:4.18e+04 50:7.569e+04 100:9.16e+04 200:1.002e+05 | conv 0.50 | x0_mse 0.03396 | 64.3s+59.0s 27.5GB\n  b16 L=4 apgd200 ids 206411..436883: loss 10:2.627e+04 20:5.079e+04 50:9.304e+04 100:1.082e+05 200:1.14e+05 | conv 0.75 | x0_mse 0.03822 | 64.1s+59.0s 27.5GB\n  b16 L=4 apgd200 ids 137727..87144: loss 10:3.778e+04 20:6.36e+04 50:1.049e+05 100:1.138e+05 200:1.221e+05 | conv 0.81 | x0_mse 0.04062 | 65.2s+59.0s 27.5GB\n  b16 L=4 apgd200 ids 42889..110784: loss 10:2.213e+04 20:3.535e+04 50:6.498e+04 100:8.279e+04 200:8.799e+04 | conv 0.62 | x0_mse 0.02977 | 64.6s+59.1s 27.5GB\n  b16 L=4 apgd200 ids 509260..580294: loss 10:4.163e+04 20:5.875e+04 50:9.204e+04 100:1.029e+05 200:1.084e+05 | conv 0.69 | x0_mse 0.03626 | 64.4s+59.0s 27.5GB\n  b16 L=4 apgd200 ids 186637..226984: loss 10:3.578e+04 20:5.372e+04 50:8.592e+04 100:9.59e+04 200:9.931e+04 | conv 0.81 | x0_mse 0.03333 | 64.1s+59.1s 27.5GB\n  b16 L=4 apgd200 ids 540466..512194: loss 10:2.473e+04 20:5.118e+04 50:8.152e+04 100:1.091e+05 200:1.172e+05 | conv 0.62 | x0_mse 0.03933 | 64.1s+59.0s 27.5GB\n  b16 L=4 apgd200 ids 188439..216636: loss 10:3.674e+04 20:5.805e+04 50:1.078e+05 100:1.211e+05 200:1.253e+05 | conv 0.75 | x0_mse 0.04183 | 64.6s+59.0s 27.5GB\n  b16 L=4 apgd200 ids 561889..26926: loss 10:5.247e+04 20:7.6e+04 50:1.067e+05 100:1.207e+05 200:1.24e+05 | conv 0.75 | x0_mse 0.04101 | 35.6s+31.2s 14.8GB\n/repo/logger.py:117: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`\n  g.reset_index().to_csv(out, index=False)\ndone: /vol/results/exp5-attack-convergence/20261204_060456_0a2411/summary.csv\n"
+ }
+}

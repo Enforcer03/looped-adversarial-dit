@@ -33,7 +33,12 @@ Branches and data:
 | 3 | `exp3-cross-loop-transfer` | `results/exp3/` | collaborator |
 | 4 | `exp4-elastic-divergence` | `results/exp4/` | collaborator |
 | 5 | `exp5-attack-convergence` | `results/exp5-attack-convergence/` | vedumrajkar (`results/jobs.vedumrajkar.json`) |
-| 6 | `exp6-elastic-strong` | `results/exp6-elastic-strong/` | divo12 (`results/jobs.divo12.json`) |
+| 6 | `exp6-elastic-strong` | `results/exp6-elastic-strong/` | divo12 (`results/jobs.divo12.json`); e2e top-up on enforcer03 (`results/jobs.enforcer03.json`) |
+
+exp5's benchmark, smoke and calibration runs are in `results/exp5-auxiliary/` (rows and traces; δ tensors stay on the
+volume). Job logs are in `results/logs/` (see its README): full console logs for the enforcer03 jobs, and the exit
+code, GPU, wall time and last 30 output lines of every vedumrajkar job. No logs exist in the repo for the
+collaborator's accounts (exp1–4, and exp6 apart from the top-up).
 
 How to combine the raw files of each run is in `results/AGENTS.md`. The per-experiment readings of exp1–4 by the
 collaborator are in `results/analysis/exp{1..4}.md`; their numbers were all re-derived here and agree.
@@ -272,8 +277,8 @@ readouts on the step-200 δ: transfer to the other depths, stage-wise relative g
 κ = σ_img · ‖h_in‖ / ‖h_out‖. H100 (two L6 shards ran on H200), bs 16, bf16 autocast, fp32 weights.
 26,000 rows (20,000 white-box, 6,000 transfer), no duplicate keys, no NaN, all within the L∞ bound.
 
-**Choice of T.** Calibration on 32 ids with APGD 300 × 2 restarts (on the vedumrajkar volume, `results/calibration2/`
-for L1 and MiniT2I, `results/calibration/` for L4 and L6): mean `x0_mse` reached at each step as a fraction of
+**Choice of T.** Calibration on 32 ids with APGD 300 × 2 restarts (`results/exp5-auxiliary/calibration2/`
+for L1 and MiniT2I, `results/exp5-auxiliary/calibration/` for L4 and L6): mean `x0_mse` reached at each step as a fraction of
 step 300:
 
 | step | L1 | L4 | L6 | Mini |
@@ -530,7 +535,7 @@ e2e attack used 5 Euler steps inside the loss versus 50 in the evaluation.
   used the fixed code; the analysis uses only corrected rows.
 - **Provenance gap.** The exp6 re-evaluation run (`20261204_123509_475325`) was produced by `exp6_reeval_eps8.py`
   (job `e6-pilot-reeval` in `jobs.divo12.json`), which is not committed. Its `config.json` records the commit and the pilot run it re-evaluated.
-- **exp5 calibration directory `results/calibration/` on the vedumrajkar volume** has two jobs per directory that
+- **exp5 calibration directory `results/exp5-auxiliary/calibration/`** has two jobs per directory that
   overwrote each other's files (run directories collided before they got random suffixes). Only its L4 and L6 rows
   are used.
 - **exp1 `one-config/config.json`** describes a different job than the metrics beside it (see `results/AGENTS.md`).

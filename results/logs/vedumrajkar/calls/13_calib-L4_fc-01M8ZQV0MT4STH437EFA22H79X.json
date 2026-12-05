@@ -1,0 +1,39 @@
+{
+ "job": {
+  "name": "calib-L4",
+  "id": "fc-01M8ZQV0MT4STH437EFA22H79X",
+  "gpu": "H100",
+  "cpu": 2,
+  "mem_gb": 12,
+  "max_minutes": 40,
+  "argv": [
+   "exp5_convergence.py",
+   "--ids",
+   "0:32",
+   "--bs",
+   "16",
+   "--attacks",
+   "apgd300x2,pgd20",
+   "--diagnostics",
+   "--out",
+   "/vol/results/calibration",
+   "--model",
+   "b16",
+   "--loops",
+   "4",
+   "--transfer-to",
+   "1,6"
+  ],
+  "LADV_GIT_SHA": "f0c28fa3eb3231c44da02121412fcab1cef58f39",
+  "LADV_GIT_BRANCH": "exp5-attack-convergence",
+  "LADV_GIT_DIRTY": "False",
+  "LADV_MAX_MINUTES": "40",
+  "submitted": "2026-12-04 10:48:39"
+ },
+ "result": {
+  "rc": 0,
+  "wall_s": 653.9139907360077,
+  "device": "NVIDIA H100 80GB HBM3",
+  "tail": "run dir /vol/results/calibration/exp5-attack-convergence/20261204_051856 (0 rows already logged) | b16 L=[4] t=0.5 eps=4/255 attacks=['apgd300x2', 'pgd20'] ids [107554]..[262938] (32)\n/usr/local/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n  warnings.warn(\n  b16 L=4 apgd300x2 ids 107554..219440: loss 10:4.562e+04 20:8.331e+04 50:1.295e+05 100:1.509e+05 200:1.607e+05 300:1.634e+05 | conv 0.81 | x0_mse 0.05366 | 196.1s+59.4s 27.5GB\n  b16 L=4 pgd20 ids 107554..219440: loss 10:6535 20:1.333e+04 | conv 0.00 | x0_mse 0.004452 | 6.7s+58.0s 31.8GB\n  b16 L=4 apgd300x2 ids 477805..262938: loss 10:2.507e+04 20:5.56e+04 50:9.148e+04 100:1.052e+05 200:1.303e+05 300:1.492e+05 | conv 0.62 | x0_mse 0.04903 | 192.8s+59.1s 27.6GB\n  b16 L=4 pgd20 ids 477805..262938: loss 10:4991 20:7985 | conv 0.00 | x0_mse 0.002564 | 6.6s+58.0s 31.8GB\n/repo/logger.py:113: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`\n  g.reset_index().to_csv(out, index=False)\ndone: /vol/results/calibration/exp5-attack-convergence/20261204_051856/summary.csv\n"
+ }
+}

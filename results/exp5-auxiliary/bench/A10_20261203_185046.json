@@ -1,0 +1,299 @@
+{
+ "gpu": "A10",
+ "torch": "2.15.0+cu132",
+ "argv": [
+  "--gpu-label",
+  "A10",
+  "--price",
+  "1.2900"
+ ],
+ "rows": [
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 1,
+   "bs": 4,
+   "weights": "fp32",
+   "s_per_step": 0.20355725288391113,
+   "s_per_img_step": 0.05088931322097778,
+   "peak_vram_gb": 5.036017417907715,
+   "usd_per_1k_img_steps": 0.018235337237517038
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 1,
+   "bs": 8,
+   "weights": "fp32",
+   "s_per_step": 0.3978124459584554,
+   "s_per_img_step": 0.04972655574480692,
+   "peak_vram_gb": 8.326674461364746,
+   "usd_per_1k_img_steps": 0.017818682475222482
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 1,
+   "bs": 16,
+   "weights": "fp32",
+   "s_per_step": 0.7770888805389404,
+   "s_per_img_step": 0.04856805503368378,
+   "peak_vram_gb": 14.631850242614746,
+   "usd_per_1k_img_steps": 0.017403553053736687
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 1,
+   "bs": 32,
+   "weights": "fp32",
+   "oom": true
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 4,
+   "bs": 4,
+   "weights": "fp32",
+   "s_per_step": 0.39890464146931964,
+   "s_per_img_step": 0.09972616036732991,
+   "peak_vram_gb": 8.55219841003418,
+   "usd_per_1k_img_steps": 0.03573520746495989
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 4,
+   "bs": 8,
+   "weights": "fp32",
+   "s_per_step": 0.7826073434617784,
+   "s_per_img_step": 0.0978259179327223,
+   "peak_vram_gb": 14.952404499053955,
+   "usd_per_1k_img_steps": 0.03505428725922549
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 4,
+   "bs": 16,
+   "weights": "fp32",
+   "oom": true
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 6,
+   "bs": 4,
+   "weights": "fp32",
+   "s_per_step": 0.5297670629289415,
+   "s_per_img_step": 0.13244176573223537,
+   "peak_vram_gb": 10.962570190429688,
+   "usd_per_1k_img_steps": 0.04745829938738435
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 6,
+   "bs": 8,
+   "weights": "fp32",
+   "s_per_step": 1.0412951310475667,
+   "s_per_img_step": 0.13016189138094583,
+   "peak_vram_gb": 19.433273315429688,
+   "usd_per_1k_img_steps": 0.04664134441150559
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 6,
+   "bs": 16,
+   "weights": "fp32",
+   "oom": true
+  },
+  {
+   "gpu": "A10",
+   "model": "minit2i-b16",
+   "loops": null,
+   "bs": 4,
+   "weights": "fp32",
+   "s_per_step": 0.19503442446390787,
+   "s_per_img_step": 0.04875860611597697,
+   "peak_vram_gb": 5.768841743469238,
+   "usd_per_1k_img_steps": 0.01747183385822508
+  },
+  {
+   "gpu": "A10",
+   "model": "minit2i-b16",
+   "loops": null,
+   "bs": 8,
+   "weights": "fp32",
+   "s_per_step": 0.38207149505615234,
+   "s_per_img_step": 0.04775893688201904,
+   "peak_vram_gb": 8.828152656555176,
+   "usd_per_1k_img_steps": 0.01711361904939016
+  },
+  {
+   "gpu": "A10",
+   "model": "minit2i-b16",
+   "loops": null,
+   "bs": 16,
+   "weights": "fp32",
+   "s_per_step": 0.7448103692796495,
+   "s_per_img_step": 0.046550648079978094,
+   "peak_vram_gb": 14.70434284210205,
+   "usd_per_1k_img_steps": 0.016680648895325487
+  },
+  {
+   "gpu": "A10",
+   "model": "minit2i-b16",
+   "loops": null,
+   "bs": 32,
+   "weights": "fp32",
+   "oom": true
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 1,
+   "bs": 4,
+   "weights": "bf16",
+   "s_per_step": 0.20054639710320366,
+   "s_per_img_step": 0.050136599275800914,
+   "peak_vram_gb": 5.282577037811279,
+   "usd_per_1k_img_steps": 0.017965614740495326
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 1,
+   "bs": 8,
+   "weights": "bf16",
+   "s_per_step": 0.39649555418226456,
+   "s_per_img_step": 0.04956194427278307,
+   "peak_vram_gb": 8.73338270187378,
+   "usd_per_1k_img_steps": 0.017759696697747268
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 1,
+   "bs": 16,
+   "weights": "bf16",
+   "s_per_step": 0.7772250175476074,
+   "s_per_img_step": 0.048576563596725464,
+   "peak_vram_gb": 15.46018934249878,
+   "usd_per_1k_img_steps": 0.017406601955493293
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 1,
+   "bs": 32,
+   "weights": "bf16",
+   "oom": true
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 4,
+   "bs": 4,
+   "weights": "bf16",
+   "s_per_step": 0.3939167393578423,
+   "s_per_img_step": 0.09847918483946058,
+   "peak_vram_gb": 8.56303882598877,
+   "usd_per_1k_img_steps": 0.03528837456747338
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 4,
+   "bs": 8,
+   "weights": "bf16",
+   "s_per_step": 0.7793172730339898,
+   "s_per_img_step": 0.09741465912924872,
+   "peak_vram_gb": 15.304913520812988,
+   "usd_per_1k_img_steps": 0.034906919521314125
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 4,
+   "bs": 16,
+   "weights": "bf16",
+   "oom": true
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 6,
+   "bs": 4,
+   "weights": "bf16",
+   "s_per_step": 0.5236522621578641,
+   "s_per_img_step": 0.13091306553946602,
+   "peak_vram_gb": 10.781264305114746,
+   "usd_per_1k_img_steps": 0.046910515151642
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 6,
+   "bs": 8,
+   "weights": "bf16",
+   "s_per_step": 1.0344150861104329,
+   "s_per_img_step": 0.1293018857638041,
+   "peak_vram_gb": 19.733664512634277,
+   "usd_per_1k_img_steps": 0.04633317573202981
+  },
+  {
+   "gpu": "A10",
+   "model": "b16",
+   "loops": 6,
+   "bs": 16,
+   "weights": "bf16",
+   "oom": true
+  },
+  {
+   "gpu": "A10",
+   "model": "minit2i-b16",
+   "loops": null,
+   "bs": 4,
+   "weights": "bf16",
+   "s_per_step": 0.19172792964511448,
+   "s_per_img_step": 0.04793198241127862,
+   "peak_vram_gb": 5.54278564453125,
+   "usd_per_1k_img_steps": 0.01717562703070817
+  },
+  {
+   "gpu": "A10",
+   "model": "minit2i-b16",
+   "loops": null,
+   "bs": 8,
+   "weights": "bf16",
+   "s_per_step": 0.37929360071818036,
+   "s_per_img_step": 0.047411700089772545,
+   "peak_vram_gb": 8.761642456054688,
+   "usd_per_1k_img_steps": 0.016989192532168497
+  },
+  {
+   "gpu": "A10",
+   "model": "minit2i-b16",
+   "loops": null,
+   "bs": 16,
+   "weights": "bf16",
+   "s_per_step": 0.7425090736813016,
+   "s_per_img_step": 0.04640681710508135,
+   "peak_vram_gb": 15.072402954101562,
+   "usd_per_1k_img_steps": 0.016629109462654154
+  },
+  {
+   "gpu": "A10",
+   "model": "minit2i-b16",
+   "loops": null,
+   "bs": 32,
+   "weights": "bf16",
+   "oom": true
+  }
+ ],
+ "git_sha": "5953ef263b2628fad29e32e10eaaaf28da8f1a70",
+ "git_branch": "main",
+ "git_dirty": "False"
+}

@@ -1,0 +1,38 @@
+{
+ "job": {
+  "name": "e6-e2e-160-180",
+  "id": "fc-01M92MCE9NW0ZDJG1HKNJWAC7Y",
+  "gpu": "H100",
+  "cpu": 2.0,
+  "mem_gb": 12,
+  "max_minutes": 75.0,
+  "argv": [
+   "exp6_elastic.py",
+   "--pairs",
+   "1-4",
+   "--eps",
+   "8",
+   "--objectives",
+   "e2e_clip",
+   "--e2e-attack",
+   "apgd50",
+   "--attack-sde-steps",
+   "5",
+   "--save-deltas",
+   "qual",
+   "--ids",
+   "160:180"
+  ],
+  "LADV_GIT_SHA": "a7e0ff74d7a98bf2e0b42f706676d1d01446f2de",
+  "LADV_GIT_BRANCH": "exp6-elastic-strong",
+  "LADV_GIT_DIRTY": "False",
+  "LADV_MAX_MINUTES": "75.0",
+  "submitted": "2026-12-05 13:45:59"
+ },
+ "result": {
+  "rc": 0,
+  "wall_s": 2019.9376573562622,
+  "device": "NVIDIA H100 80GB HBM3",
+  "tail": "run dir /vol/results/exp6-elastic-strong/20261205_081614_1213b4 (24 rows already logged) | b16 pairs=1-4 eps=[8.0] objectives=['e2e_clip'] ids 20\n/usr/local/lib/python3.11/site-packages/torchvision/models/_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.\n  warnings.warn(\n/usr/local/lib/python3.11/site-packages/torchvision/models/_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.\n  warnings.warn(msg)\n  e2e_clip L1vsL4 eps=8 ids 540466..64574: loss 0.132->0.744 | lpips_ab clean 0.228 adv 0.283 rand 0.229 | self a 0.181 b 0.214 | psnr_ab 28.276->26.943 | 396.8s+17.0s 5.8GB\n'(ProtocolError('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')), '(Request ID: 5ed76e40-5b6f-4141-89fc-24a410903d31)')' thrown while requesting HEAD https://huggingface.co/openai/clip-vit-base-patch16/resolve/main/tokenizer_config.json\nRetrying in 1s [Retry 1/5].\n  e2e_clip L1vsL4 eps=8 ids 505789..452122: loss 0.0641->0.725 | lpips_ab clean 0.168 adv 0.328 rand 0.155 | self a 0.229 b 0.346 | psnr_ab 27.333->25.598 | 376.2s+16.1s 5.9GB\n  e2e_clip L1vsL4 eps=8 ids 521819..500423: loss 0.0676->0.597 | lpips_ab clean 0.190 adv 0.230 rand 0.191 | self a 0.205 b 0.201 | psnr_ab 28.438->26.992 | 375.4s+16.0s 5.9GB\n  e2e_clip L1vsL4 eps=8 ids 578500..512194: loss 0.0592->0.631 | lpips_ab clean 0.211 adv 0.254 rand 0.212 | self a 0.171 b 0.174 | psnr_ab 26.840->25.630 | 377.5s+16.0s 5.9GB\n  e2e_clip L1vsL4 eps=8 ids 188439..354829: loss 0.0763->0.802 | lpips_ab clean 0.223 adv 0.258 rand 0.226 | self a 0.195 b 0.184 | psnr_ab 26.219->25.372 | 392.0s+16.0s 5.9GB\ndone: /vol/results/exp6-elastic-strong/20261205_081614_1213b4/summary.csv\n"
+ }
+}

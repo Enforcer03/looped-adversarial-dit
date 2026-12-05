@@ -1,0 +1,36 @@
+{
+ "job": {
+  "name": "main-L4-200-600",
+  "id": "fc-01M8ZTF90YMPEZR6AE5FKMT124",
+  "gpu": "H100",
+  "cpu": 2,
+  "mem_gb": 12,
+  "max_minutes": 75,
+  "argv": [
+   "exp5_convergence.py",
+   "--bs",
+   "16",
+   "--attacks",
+   "apgd200",
+   "--model",
+   "b16",
+   "--loops",
+   "4",
+   "--transfer-to",
+   "1,6",
+   "--ids",
+   "200:600"
+  ],
+  "LADV_GIT_SHA": "10c9b1dfc5b8673327ca77dcdc8e6e4a8d31b88d",
+  "LADV_GIT_BRANCH": "exp5-attack-convergence",
+  "LADV_GIT_DIRTY": "False",
+  "LADV_MAX_MINUTES": "75",
+  "submitted": "2026-12-04 11:34:40"
+ },
+ "result": {
+  "rc": 0,
+  "wall_s": 1669.1699237823486,
+  "device": "NVIDIA H100 80GB HBM3",
+  "tail": "run dir /vol/results/exp5-attack-convergence/20261204_060455_d0f5ca (0 rows already logged) | b16 L=[4] t=0.5 eps=4/255 attacks=['apgd200'] ids [263403]..[379476] (400)\n  b16 L=4 apgd200 ids 263403..185157: loss 10:2.593e+04 20:6.109e+04 50:8.339e+04 100:9.618e+04 200:1.002e+05 | conv 0.69 | x0_mse 0.03355 | 65.7s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 481567..94185: loss 10:3.053e+04 20:7.597e+04 50:1.161e+05 100:1.228e+05 200:1.255e+05 | conv 0.88 | x0_mse 0.04156 | 63.9s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 393014..245320: loss 10:2.554e+04 20:4.129e+04 50:7.897e+04 100:9.226e+04 200:1.016e+05 | conv 0.44 | x0_mse 0.03406 | 64.0s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 434459..3845: loss 10:4.122e+04 20:7.286e+04 50:1.127e+05 100:1.232e+05 200:1.317e+05 | conv 0.75 | x0_mse 0.04364 | 63.9s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 40757..458755: loss 10:4.076e+04 20:8.066e+04 50:1.149e+05 100:1.228e+05 200:1.287e+05 | conv 0.62 | x0_mse 0.04287 | 63.9s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 131131..541634: loss 10:2.87e+04 20:5.474e+04 50:9.401e+04 100:1.058e+05 200:1.093e+05 | conv 0.94 | x0_mse 0.03634 | 64.1s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 458992..473406: loss 10:3.876e+04 20:6.85e+04 50:1.117e+05 100:1.355e+05 200:1.438e+05 | conv 0.75 | x0_mse 0.04743 | 64.2s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 1490..415536: loss 10:3.053e+04 20:6.104e+04 50:8.31e+04 100:9.222e+04 200:9.579e+04 | conv 0.81 | x0_mse 0.03217 | 64.0s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 7784..242060: loss 10:2.442e+04 20:4.254e+04 50:8.005e+04 100:9.759e+04 200:1.094e+05 | conv 0.56 | x0_mse 0.03693 | 64.2s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 468245..438876: loss 10:3.677e+04 20:7.518e+04 50:1.13e+05 100:1.291e+05 200:1.365e+05 | conv 0.75 | x0_mse 0.04536 | 64.0s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 346968..499768: loss 10:2.743e+04 20:5.022e+04 50:9.02e+04 100:1.062e+05 200:1.112e+05 | conv 0.75 | x0_mse 0.03725 | 64.0s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 142971..39914: loss 10:3.338e+04 20:5.103e+04 50:7.788e+04 100:8.479e+04 200:8.945e+04 | conv 0.75 | x0_mse 0.03032 | 64.0s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 229111..476119: loss 10:2.48e+04 20:5.281e+04 50:9.834e+04 100:1.128e+05 200:1.218e+05 | conv 0.62 | x0_mse 0.04059 | 64.0s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 491867..108495: loss 10:4.105e+04 20:6.807e+04 50:9.582e+04 100:1.039e+05 200:1.088e+05 | conv 0.62 | x0_mse 0.03644 | 63.9s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 60770..492937: loss 10:3.867e+04 20:6.548e+04 50:9.51e+04 100:1.106e+05 200:1.178e+05 | conv 0.62 | x0_mse 0.03963 | 63.9s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 338718..229358: loss 10:3.943e+04 20:6.334e+04 50:9.334e+04 100:1.168e+05 200:1.215e+05 | conv 0.81 | x0_mse 0.04027 | 64.0s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 259854..88951: loss 10:2.356e+04 20:3.625e+04 50:5.891e+04 100:7.105e+04 200:7.866e+04 | conv 0.56 | x0_mse 0.02683 | 63.9s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 66841..28285: loss 10:2.986e+04 20:5.464e+04 50:1.051e+05 100:1.164e+05 200:1.238e+05 | conv 0.75 | x0_mse 0.04115 | 64.1s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 319721..62353: loss 10:4.755e+04 20:8.442e+04 50:1.101e+05 100:1.252e+05 200:1.315e+05 | conv 0.81 | x0_mse 0.04385 | 64.2s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 203639..342367: loss 10:4.777e+04 20:7.668e+04 50:1.02e+05 100:1.082e+05 200:1.118e+05 | conv 0.75 | x0_mse 0.03745 | 64.0s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 193926..96960: loss 10:2.848e+04 20:5.668e+04 50:8.878e+04 100:9.435e+04 200:9.951e+04 | conv 0.62 | x0_mse 0.03354 | 64.1s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 54654..379800: loss 10:1.944e+04 20:4.402e+04 50:7.866e+04 100:8.888e+04 200:9.342e+04 | conv 0.88 | x0_mse 0.03138 | 64.1s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 211825..65485: loss 10:4.83e+04 20:8.13e+04 50:1.089e+05 100:1.194e+05 200:1.286e+05 | conv 0.69 | x0_mse 0.04288 | 64.0s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 66706..205282: loss 10:2.947e+04 20:6.613e+04 50:9.443e+04 100:1.107e+05 200:1.149e+05 | conv 0.88 | x0_mse 0.03824 | 63.9s+1.9s 27.5GB\n  b16 L=4 apgd200 ids 259597..379476: loss 10:3.801e+04 20:6.091e+04 50:8.118e+04 100:9.181e+04 200:9.827e+04 | conv 0.69 | x0_mse 0.033 | 64.0s+1.9s 27.5GB\n/repo/logger.py:117: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`\n  g.reset_index().to_csv(out, index=False)\ndone: /vol/results/exp5-attack-convergence/20261204_060455_d0f5ca/summary.csv\n"
+ }
+}

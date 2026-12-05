@@ -1,0 +1,26 @@
+{
+ "job": {
+  "name": "warmup",
+  "id": "fc-01M8YKF6TWCE4TPTT1M2FSNNTD",
+  "gpu": "T4",
+  "cpu": 2,
+  "mem_gb": 8,
+  "max_minutes": 30,
+  "argv": [
+   "models.py",
+   "--download",
+   "b16,minit2i-b16,b32"
+  ],
+  "LADV_GIT_SHA": "5953ef263b2628fad29e32e10eaaaf28da8f1a70",
+  "LADV_GIT_BRANCH": "main",
+  "LADV_GIT_DIRTY": "False",
+  "LADV_MAX_MINUTES": "30",
+  "submitted": "2026-12-04 00:13:04"
+ },
+ "result": {
+  "rc": 0,
+  "wall_s": 47.7366840839386,
+  "device": "Tesla T4",
+  "tail": "cached b16: 258.1M params, /vol/hf/hub/models--sensenova--Looped-DiT-B16/snapshots/7436a1994bc9d0d8d176525d0dad2be458fbe4df/looped-dit-b16.pt (15s)\ncached minit2i-b16: 258.1M params, /vol/hf/hub/models--MiniT2I--MiniT2I/snapshots/5b4da2870d1554992670d1005567e9d55b1b37bb/minit2i-b-16/transformer/diffusion_pytorch_model.safetensors (9s)\ncached b32: 260.2M params, /vol/hf/hub/models--sensenova--Looped-DiT-B32/snapshots/83a623e2d2e34d47e4f118dae84726901c5640df/looped-dit-b32.pt (10s)\n"
+ }
+}

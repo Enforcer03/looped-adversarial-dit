@@ -25,7 +25,10 @@ results/
   exp6-elastic-strong/       11 run dirs (pilot, eps=8 re-eval, 4 e6-main shards, 5 e6-e2e shards); analysis/
   jobs.vedumrajkar.json      Modal calls for exp5 and later on the vedumrajkar account
   jobs.divo12.json           Modal calls for exp6 on the divo12 account
-  bench/                     (volume only) GPU throughput probe used to choose H100 at bs 16
+  exp5-auxiliary/            exp5 bench/ (GPU throughput probe used to choose H100 at bs 16), smoke/, calibration/,
+                             calibration2/, as on the vedumrajkar volume minus .pt δ files
+  logs/                      Modal job logs and per-job return records (rc, GPU, wall, output tail); see logs/README.md
+  jobs.enforcer03.json       Modal calls for the exp6 e2e top-up on the enforcer03 account
 ```
 
 A run folder contains `config.json`, `metrics.jsonl`, usually `summary.csv`, and sometimes `tensors/` and `qualitative/`. `summary.csv` is mean, std, and count per group. A line that starts with `# pivot:` is a second table appended under the group table. Pivot matrices are also stored as `pivot_<metric>.csv` when that experiment writes them.
@@ -148,9 +151,9 @@ step-200 δs (fp16, `tensors/deltas/<delta_tag>/<id>.pt`, about 6 GB) were **not
 the `looped-adv` volume of the vedumrajkar workspace under `results/exp5-attack-convergence/<run>/tensors/deltas/`,
 readable with `common.find_delta`.
 
-Calibration (32 ids, APGD 300 × 2 restarts plus pgd20, all four arms) is not in this tree. It is on the same volume:
-`results/calibration2/` holds L1 and MiniT2I, and the L4 and L6 rows are in `results/calibration/`. In
-`results/calibration/` two jobs per directory overwrote each other's files (run directories collided before they
+Calibration (32 ids, APGD 300 × 2 restarts plus pgd20, all four arms) is in `results/exp5-auxiliary/`, copied from the
+same volume without its `.pt` δ files: `calibration2/` holds L1 and MiniT2I, and the L4 and L6 rows are in `calibration/`. In
+`calibration/` two jobs per directory overwrote each other's files (run directories collided before they
 got random suffixes). Use only its `b16` L = 4 and 6 rows, and ignore its `config.json`.
 
 Comparisons with exp1 are paired by `sample_id` on ids 0–199 only. A pgd20 rerun of exp1 on the new account matched
@@ -198,5 +201,6 @@ Names that correspond to folders here: `exp1-spectral` and `exp1-depth` both wro
 - PNG renders for experiment 1 and experiment 3.
 - δ tensors for experiment 1 at any point other than t = 0.5, ε = 4.
 - Loop counts other than L = 4 for experiment 2, and ε other than 4 for experiments 3 and 4.
-- Experiment 5 δ tensors and calibration runs (on the vedumrajkar volume, see Experiment 5).
+- Experiment 5 δ tensors, including those of the smoke and calibration runs (on the vedumrajkar volume, see Experiment 5).
+- Console logs of the exp1–4 and divo12 exp6 jobs (collaborator's accounts), and full console logs of the exp5 jobs (expired on Modal; `logs/vedumrajkar/calls/` has each job's last 30 lines).
 - Experiment 6 δ tensors (`tensors/deltas/*.pt`) and qualitative `.png` grids (on the `divo12` Modal volume under `results/exp6-elastic-strong/`).

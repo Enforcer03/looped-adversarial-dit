@@ -1,0 +1,36 @@
+{
+ "job": {
+  "name": "main-L6-700-1000",
+  "id": "fc-01M8ZTFDGKE6Q6P00PGKJ81F89",
+  "gpu": "H100",
+  "cpu": 2,
+  "mem_gb": 12,
+  "max_minutes": 75,
+  "argv": [
+   "exp5_convergence.py",
+   "--bs",
+   "16",
+   "--attacks",
+   "apgd200",
+   "--model",
+   "b16",
+   "--loops",
+   "6",
+   "--transfer-to",
+   "1,4",
+   "--ids",
+   "700:1000"
+  ],
+  "LADV_GIT_SHA": "10c9b1dfc5b8673327ca77dcdc8e6e4a8d31b88d",
+  "LADV_GIT_BRANCH": "exp5-attack-convergence",
+  "LADV_GIT_DIRTY": "False",
+  "LADV_MAX_MINUTES": "75",
+  "submitted": "2026-12-04 11:34:45"
+ },
+ "result": {
+  "rc": 0,
+  "wall_s": 1666.9705936908722,
+  "device": "NVIDIA H100 80GB HBM3",
+  "tail": "run dir /vol/results/exp5-attack-convergence/20261204_061438_027e4c (1000 rows already logged) | b16 L=[6] t=0.5 eps=4/255 attacks=['apgd200'] ids [135604]..[359677] (300)\n  b16 L=6 apgd200 ids 135604..244750: loss 10:4.088e+04 20:7.09e+04 50:1.08e+05 100:1.22e+05 200:1.272e+05 | conv 0.81 | x0_mse 0.04223 | 86.3s+2.1s 36.2GB\n  b16 L=6 apgd200 ids 202001..482275: loss 10:3.054e+04 20:5.249e+04 50:8.84e+04 100:1.064e+05 200:1.102e+05 | conv 0.88 | x0_mse 0.03704 | 85.5s+2.0s 36.2GB\n  b16 L=6 apgd200 ids 412531..199771: loss 10:3.342e+04 20:5.595e+04 50:9.829e+04 100:1.089e+05 200:1.186e+05 | conv 0.50 | x0_mse 0.03953 | 85.7s+2.0s 36.2GB\n  b16 L=6 apgd200 ids 264335..154431: loss 10:3.285e+04 20:5.309e+04 50:1.088e+05 100:1.218e+05 200:1.31e+05 | conv 0.69 | x0_mse 0.0439 | 85.5s+2.0s 36.2GB\n  b16 L=6 apgd200 ids 171740..263425: loss 10:2.901e+04 20:6.02e+04 50:9.653e+04 100:1.116e+05 200:1.168e+05 | conv 0.56 | x0_mse 0.03922 | 85.4s+2.0s 36.2GB\n  b16 L=6 apgd200 ids 441468..440507: loss 10:4.677e+04 20:7.375e+04 50:9.867e+04 100:1.071e+05 200:1.107e+05 | conv 0.69 | x0_mse 0.03733 | 85.4s+2.0s 36.2GB\n  b16 L=6 apgd200 ids 384527..402118: loss 10:3.808e+04 20:6.59e+04 50:9.126e+04 100:1.02e+05 200:1.081e+05 | conv 0.75 | x0_mse 0.03655 | 85.5s+2.0s 36.2GB\n  b16 L=6 apgd200 ids 63740..437514: loss 10:4.979e+04 20:7.311e+04 50:8.929e+04 100:1.037e+05 200:1.096e+05 | conv 0.75 | x0_mse 0.03713 | 85.7s+2.0s 36.2GB\n  b16 L=6 apgd200 ids 172547..57244: loss 10:2.335e+04 20:4.756e+04 50:8.002e+04 100:1.076e+05 200:1.14e+05 | conv 0.62 | x0_mse 0.03839 | 85.9s+2.0s 36.2GB\n  b16 L=6 apgd200 ids 442661..109916: loss 10:3.788e+04 20:7.465e+04 50:1.109e+05 100:1.2e+05 200:1.265e+05 | conv 0.81 | x0_mse 0.04226 | 85.7s+2.0s 36.2GB\n  b16 L=6 apgd200 ids 377670..288062: loss 10:3.032e+04 20:5.038e+04 50:9.301e+04 100:1.058e+05 200:1.137e+05 | conv 0.50 | x0_mse 0.03838 | 85.8s+2.0s 36.2GB\n  b16 L=6 apgd200 ids 77396..132622: loss 10:3.464e+04 20:7.293e+04 50:1.014e+05 100:1.135e+05 200:1.203e+05 | conv 0.62 | x0_mse 0.04019 | 86.0s+2.0s 36.2GB\n  b16 L=6 apgd200 ids 293794..532071: loss 10:3.953e+04 20:8.035e+04 50:1.264e+05 100:1.354e+05 200:1.404e+05 | conv 0.81 | x0_mse 0.04639 | 85.7s+2.0s 36.2GB\n  b16 L=6 apgd200 ids 129113..319607: loss 10:3.786e+04 20:5.872e+04 50:9.559e+04 100:1.077e+05 200:1.135e+05 | conv 0.62 | x0_mse 0.03826 | 85.6s+2.0s 36.2GB\n  b16 L=6 apgd200 ids 426329..110972: loss 10:3.538e+04 20:6.13e+04 50:8.387e+04 100:9.601e+04 200:1.033e+05 | conv 0.50 | x0_mse 0.03512 | 85.7s+2.0s 36.2GB\n  b16 L=6 apgd200 ids 25096..167540: loss 10:3.447e+04 20:8.129e+04 50:1.217e+05 100:1.34e+05 200:1.471e+05 | conv 0.56 | x0_mse 0.04893 | 85.7s+2.0s 36.2GB\n  b16 L=6 apgd200 ids 58705..119452: loss 10:2.747e+04 20:5.991e+04 50:8.611e+04 100:1.039e+05 200:1.125e+05 | conv 0.69 | x0_mse 0.0377 | 85.7s+2.0s 36.2GB\n  b16 L=6 apgd200 ids 352582..240940: loss 10:3.574e+04 20:5.649e+04 50:9.208e+04 100:1.028e+05 200:1.165e+05 | conv 0.50 | x0_mse 0.03933 | 85.6s+2.0s 36.2GB\n  b16 L=6 apgd200 ids 562197..359677: loss 10:3.511e+04 20:4.906e+04 50:7.628e+04 100:8.905e+04 200:9.776e+04 | conv 0.50 | x0_mse 0.0334 | 67.2s+1.6s 27.7GB\n/repo/logger.py:117: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`\n  g.reset_index().to_csv(out, index=False)\ndone: /vol/results/exp5-attack-convergence/20261204_061438_027e4c/summary.csv\n"
+ }
+}

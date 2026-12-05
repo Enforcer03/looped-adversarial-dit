@@ -1,0 +1,36 @@
+{
+ "job": {
+  "name": "main-L6-200-450",
+  "id": "fc-01M8ZTFBQSZB5VZEH0HN49405D",
+  "gpu": "H100",
+  "cpu": 2,
+  "mem_gb": 12,
+  "max_minutes": 75,
+  "argv": [
+   "exp5_convergence.py",
+   "--bs",
+   "16",
+   "--attacks",
+   "apgd200",
+   "--model",
+   "b16",
+   "--loops",
+   "6",
+   "--transfer-to",
+   "1,4",
+   "--ids",
+   "200:450"
+  ],
+  "LADV_GIT_SHA": "10c9b1dfc5b8673327ca77dcdc8e6e4a8d31b88d",
+  "LADV_GIT_BRANCH": "exp5-attack-convergence",
+  "LADV_GIT_DIRTY": "False",
+  "LADV_MAX_MINUTES": "75",
+  "submitted": "2026-12-04 11:34:43"
+ },
+ "result": {
+  "rc": 0,
+  "wall_s": 1248.069401025772,
+  "device": "NVIDIA H200",
+  "tail": "run dir /vol/results/exp5-attack-convergence/20261204_060551_e255e0 (80 rows already logged) | b16 L=[6] t=0.5 eps=4/255 attacks=['apgd200'] ids [263403]..[270705] (250)\n  b16 L=6 apgd200 ids 263403..185157: loss 10:2.057e+04 20:3.917e+04 50:8.877e+04 100:1.003e+05 200:1.085e+05 | conv 0.56 | x0_mse 0.03649 | 78.8s+1.9s 36.2GB\n  b16 L=6 apgd200 ids 481567..94185: loss 10:4.26e+04 20:6.656e+04 50:9.543e+04 100:1.048e+05 200:1.096e+05 | conv 0.69 | x0_mse 0.03656 | 76.3s+1.9s 36.2GB\n  b16 L=6 apgd200 ids 393014..245320: loss 10:3.483e+04 20:4.96e+04 50:8.428e+04 100:1.019e+05 200:1.1e+05 | conv 0.44 | x0_mse 0.03702 | 76.3s+1.9s 36.2GB\n  b16 L=6 apgd200 ids 434459..3845: loss 10:3.965e+04 20:7.983e+04 50:1.152e+05 100:1.28e+05 200:1.35e+05 | conv 0.56 | x0_mse 0.04499 | 76.4s+1.9s 36.2GB\n  b16 L=6 apgd200 ids 40757..458755: loss 10:5.038e+04 20:8.881e+04 50:1.372e+05 100:1.487e+05 200:1.549e+05 | conv 0.81 | x0_mse 0.05154 | 76.4s+1.9s 36.2GB\n  b16 L=6 apgd200 ids 131131..541634: loss 10:3.907e+04 20:7.187e+04 50:1.012e+05 100:1.13e+05 200:1.212e+05 | conv 0.69 | x0_mse 0.04042 | 76.2s+1.9s 36.2GB\n  b16 L=6 apgd200 ids 458992..473406: loss 10:2.585e+04 20:5.285e+04 50:8.24e+04 100:1.01e+05 200:1.094e+05 | conv 0.62 | x0_mse 0.03674 | 76.1s+1.8s 36.2GB\n  b16 L=6 apgd200 ids 1490..415536: loss 10:3.298e+04 20:5.145e+04 50:7.822e+04 100:9.272e+04 200:1.014e+05 | conv 0.50 | x0_mse 0.03451 | 75.9s+1.8s 36.2GB\n  b16 L=6 apgd200 ids 7784..242060: loss 10:2.939e+04 20:4.368e+04 50:7.537e+04 100:8.76e+04 200:9.476e+04 | conv 0.69 | x0_mse 0.03226 | 77.3s+1.8s 36.2GB\n  b16 L=6 apgd200 ids 468245..438876: loss 10:3.347e+04 20:6.725e+04 50:1.016e+05 100:1.207e+05 200:1.284e+05 | conv 0.62 | x0_mse 0.04301 | 75.9s+1.8s 36.2GB\n  b16 L=6 apgd200 ids 346968..499768: loss 10:4.705e+04 20:7.671e+04 50:1.031e+05 100:1.147e+05 200:1.245e+05 | conv 0.69 | x0_mse 0.04184 | 75.9s+1.8s 36.2GB\n  b16 L=6 apgd200 ids 142971..39914: loss 10:4.019e+04 20:6.493e+04 50:9.779e+04 100:1.094e+05 200:1.147e+05 | conv 0.75 | x0_mse 0.03843 | 76.0s+1.8s 36.2GB\n  b16 L=6 apgd200 ids 229111..476119: loss 10:3.254e+04 20:6.874e+04 50:9.83e+04 100:1.196e+05 200:1.282e+05 | conv 0.69 | x0_mse 0.04293 | 76.0s+1.8s 36.2GB\n  b16 L=6 apgd200 ids 491867..108495: loss 10:5.021e+04 20:7.844e+04 50:9.709e+04 100:1.058e+05 200:1.11e+05 | conv 0.62 | x0_mse 0.03736 | 76.0s+1.8s 36.2GB\n  b16 L=6 apgd200 ids 60770..492937: loss 10:3.134e+04 20:4.758e+04 50:6.883e+04 100:7.838e+04 200:8.286e+04 | conv 0.62 | x0_mse 0.02879 | 78.3s+1.8s 36.2GB\n  b16 L=6 apgd200 ids 338718..270705: loss 10:3.687e+04 20:5.956e+04 50:8.641e+04 100:1.051e+05 200:1.126e+05 | conv 0.60 | x0_mse 0.03781 | 51.5s+1.3s 23.5GB\n/repo/logger.py:117: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`\n  g.reset_index().to_csv(out, index=False)\ndone: /vol/results/exp5-attack-convergence/20261204_060551_e255e0/summary.csv\n"
+ }
+}

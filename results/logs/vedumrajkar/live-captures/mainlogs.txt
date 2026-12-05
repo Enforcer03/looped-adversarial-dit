@@ -1,0 +1,102 @@
+[t+142s] {"gpu": "L40S", "model": "b16", "loops": 6, "bs": 32, "weights": "bf16", "oom": true}
+[t+146s] {"gpu": "L40S", "model": "minit2i-b16", "loops": null, "bs": 4, "weights": "bf16", "s_per_step": 0.09841643439398871, "s_per_img_step": 0.02460410859849718, "peak_vram_gb": 5.54278564453125, "usd_per_1k_img_steps": 0.014625775666884435}
+[t+148s] {"gpu": "L40S", "model": "minit2i-b16", "loops": null, "bs": 8, "weights": "bf16", "s_per_step": 0.13573747211032444, "s_per_img_step": 0.016967184013790555, "peak_vram_gb": 8.761642456054688, "usd_per_1k_img_steps": 0.010086048274864385}
+[t+175s] {"gpu": "L4", "model": "b16", "loops": 6, "bs": 4, "weights": "bf16", "s_per_step": 0.5786541567908393, "s_per_img_step": 0.14466353919770983, "peak_vram_gb": 10.77832841873169, "usd_per_1k_img_steps": 0.039782473279370206}
+[t+152s] {"gpu": "L40S", "model": "minit2i-b16", "loops": null, "bs": 16, "weights": "bf16", "s_per_step": 0.32044095463222927, "s_per_img_step": 0.02002755966451433, "peak_vram_gb": 15.072402954101562, "usd_per_1k_img_steps": 0.011905271578350186}
+[t+182s] {"gpu": "A100-40GB", "model": "b16", "loops": 6, "bs": 32, "weights": "bf16", "s_per_step": 1.374915361404419, "s_per_img_step": 0.04296610504388809, "peak_vram_gb": 73.41950273513794, "usd_per_1k_img_steps": 0.02733121681958437}
+[t+161s] {"gpu": "L40S", "model": "minit2i-b16", "loops": null, "bs": 32, "weights": "bf16", "s_per_step": 0.8023235532972548, "s_per_img_step": 0.025072611040539212, "peak_vram_gb": 27.873245239257812, "usd_per_1k_img_steps": 0.014904274340764977}
+[t+161s] wrote /vol/results/bench/L40S_20261203_185106.json
+[t+187s] {"gpu": "A100-40GB", "model": "minit2i-b16", "loops": null, "bs": 4, "weights": "bf16", "s_per_step": 0.1151213910844591, "s_per_img_step": 0.028780347771114774, "peak_vram_gb": 5.54278564453125, "usd_per_1k_img_steps": 0.01830749899884801}
+[t+191s] {"gpu": "L4", "model": "b16", "loops": 6, "bs": 8, "weights": "bf16", "s_per_step": 1.3555353217654758, "s_per_img_step": 0.16944191522068447, "peak_vram_gb": 19.74525499343872, "usd_per_1k_img_steps": 0.04659652668568823}
+[t+189s] {"gpu": "A100-40GB", "model": "minit2i-b16", "loops": null, "bs": 8, "weights": "bf16", "s_per_step": 0.1470844480726454, "s_per_img_step": 0.018385556009080675, "peak_vram_gb": 8.761642456054688, "usd_per_1k_img_steps": 0.011695256461331873}
+[t+193s] {"gpu": "L4", "model": "b16", "loops": 6, "bs": 16, "weights": "bf16", "oom": true}
+[t+192s] {"gpu": "A100-40GB", "model": "minit2i-b16", "loops": null, "bs": 16, "weights": "bf16", "s_per_step": 0.26867039998372394, "s_per_img_step": 0.016791899998982746, "peak_vram_gb": 15.072402954101562, "usd_per_1k_img_steps": 0.010681514166019581}
+[t+199s] {"gpu": "L4", "model": "minit2i-b16", "loops": null, "bs": 4, "weights": "bf16", "s_per_step": 0.21323906050788033, "s_per_img_step": 0.05330976512697008, "peak_vram_gb": 5.54278564453125, "usd_per_1k_img_steps": 0.014660185409916773}
+[t+198s] {"gpu": "A100-40GB", "model": "minit2i-b16", "loops": null, "bs": 32, "weights": "bf16", "s_per_step": 0.5194538699256049, "s_per_img_step": 0.016232933435175154, "peak_vram_gb": 27.873245239257812, "usd_per_1k_img_steps": 0.010325949324041975}
+[t+198s] wrote /vol/results/bench/A100-40GB_20261203_185121.json
+[t+205s] {"gpu": "L4", "model": "minit2i-b16", "loops": null, "bs": 8, "weights": "bf16", "s_per_step": 0.490228361553616, "s_per_img_step": 0.061278545194202, "peak_vram_gb": 8.761642456054688, "usd_per_1k_img_steps": 0.01685159992840555}
+[t+219s] {"gpu": "L4", "model": "minit2i-b16", "loops": null, "bs": 16, "weights": "bf16", "s_per_step": 1.1549139022827148, "s_per_img_step": 0.07218211889266968, "peak_vram_gb": 15.072402954101562, "usd_per_1k_img_steps": 0.01985008269548416}
+[t+220s] {"gpu": "L4", "model": "minit2i-b16", "loops": null, "bs": 32, "weights": "bf16", "oom": true}
+[t+220s] wrote /vol/results/bench/L4_20261203_185139.json
+[t+183s] fetched 2000 images
+[t+267s] wrote /vol/data/coco200.pt: images (200, 3, 512, 512), embeds (200, 256, 1024) torch.bfloat16, mean prompt tokens 14.5, ids [107554, 21167, 260657]..., qual_ids [107554, 21167, 260657, 230166, 210299]...
+[t+271s] wrote /vol/data/coco2000.pt: images (2000, 3, 512, 512), embeds (2000, 256, 1024) torch.bfloat16, mean prompt tokens 14.5, ids [107554, 21167, 260657]..., qual_ids [107554, 21167, 260657, 230166, 210299]...
+[t+17s] run dir /vol/results/smoke/exp5-attack-convergence/20261203_190238 (0 rows already logged) | b32 L=[1, 4] t=0.5 eps=4/255 attacks=['apgd20', 'pgd20'] ids [107554]..[219440] (16)
+[t+23s] /usr/local/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+[t+23s]   warnings.warn(
+[t+21s] run dir /vol/results/smoke/exp5-attack-convergence/20261203_190244 (0 rows already logged) | b16 L=[1, 4] t=0.5 eps=4/255 attacks=['pgd20'] ids [107554]..[517687] (8)
+[t+25s]   b16 L=1 pgd20 ids 107554..230166: loss 20:9414 | conv 0.00 | x0_mse 0.0029 | 3.8s+0.1s 4.7GB
+[t+29s]   b32 L=1 apgd20 ids 107554..219440: loss 10:3.821e+04 20:5.25e+04 | conv 0.38 | x0_mse 0.01773 | 4.6s+6.1s 7.1GB
+[t+28s]   b16 L=4 pgd20 ids 107554..230166: loss 20:1.757e+04 | conv 0.00 | x0_mse 0.006064 | 3.2s+0.2s 8.6GB
+[t+30s]   b16 L=1 pgd20 ids 210299..517687: loss 20:7328 | conv 0.00 | x0_mse 0.00216 | 1.7s+0.1s 4.7GB
+[t+36s]   b32 L=1 pgd20 ids 107554..219440: loss 10:5790 20:1.299e+04 | conv 0.06 | x0_mse 0.004026 | 1.8s+5.3s 8.2GB
+[t+33s]   b16 L=4 pgd20 ids 210299..517687: loss 20:9096 | conv 0.00 | x0_mse 0.002905 | 3.1s+0.2s 8.6GB
+[t+34s] done: /vol/results/smoke/exp5-attack-convergence/20261203_190244/summary.csv
+[t+59s]   b32 L=4 apgd20 ids 107554..219440: loss 10:3.235e+04 20:4.117e+04 | conv 0.19 | x0_mse 0.01397 | 3.6s+19.6s 13.9GB
+[t+82s]   b32 L=4 pgd20 ids 107554..219440: loss 10:6492 20:1.446e+04 | conv 0.00 | x0_mse 0.004816 | 3.2s+19.6s 13.7GB
+[t+82s] /repo/logger.py:113: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+[t+82s]   g.reset_index().to_csv(out, index=False)
+[t+82s] done: /vol/results/smoke/exp5-attack-convergence/20261203_190238/summary.csv
+[t+13s] run dir /vol/results/calibration/exp5-attack-convergence/20261204_051856 (0 rows already logged) | b16 L=[4] t=0.5 eps=4/255 attacks=['apgd300x2', 'pgd20'] ids [107554]..[262938] (32)
+[t+15s] run dir /vol/results/calibration/exp5-attack-convergence/20261204_051856 (0 rows already logged) | b16 L=[1] t=0.5 eps=4/255 attacks=['apgd300x2', 'pgd20'] ids [107554]..[262938] (32)
+[t+12s] run dir /vol/results/calibration/exp5-attack-convergence/20261204_051856 (0 rows already logged) | minit2i-b16 L=[None] t=0.5 eps=4/255 attacks=['apgd300x2', 'pgd20'] ids [107554]..[262938] (32)
+[t+15s] run dir /vol/results/calibration/exp5-attack-convergence/20261204_051859 (0 rows already logged) | b16 L=[6] t=0.5 eps=4/255 attacks=['apgd300x2', 'pgd20'] ids [107554]..[262938] (32)
+[t+108s] /usr/local/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+[t+108s]   warnings.warn(
+[t+117s] /usr/local/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+[t+117s]   warnings.warn(
+[t+124s]   minit2i-b16 L=None apgd300x2 ids 107554..219440: loss 10:1.97e+04 20:3.697e+04 50:6.509e+04 100:7.418e+04 200:7.726e+04 300:7.744e+04 | conv 1.00 | x0_mse 0.02604 | 94.4s+16.9s 19.5GB
+[t+133s]   b16 L=1 apgd300x2 ids 107554..219440: loss 10:3.119e+04 20:8.365e+04 50:1.268e+05 100:1.34e+05 200:1.39e+05 300:1.396e+05 | conv 0.88 | x0_mse 0.04595 | 101.4s+17.0s 20.4GB
+[t+141s]   minit2i-b16 L=None pgd20 ids 107554..219440: loss 10:5540 20:9742 | conv 0.00 | x0_mse 0.003398 | 3.3s+14.0s 19.5GB
+[t+152s]   b16 L=1 pgd20 ids 107554..219440: loss 10:5409 20:9361 | conv 0.00 | x0_mse 0.003003 | 3.5s+15.3s 23.9GB
+[t+211s] /usr/local/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+[t+211s]   warnings.warn(
+[t+249s]   minit2i-b16 L=None apgd300x2 ids 477805..262938: loss 10:2.359e+04 20:4.09e+04 50:5.781e+04 100:6.206e+04 200:6.462e+04 300:6.489e+04 | conv 1.00 | x0_mse 0.02228 | 92.8s+14.4s 19.5GB
+[t+268s]   b16 L=1 apgd300x2 ids 477805..262938: loss 10:3.3e+04 20:6.151e+04 50:7.631e+04 100:8.783e+04 200:9.74e+04 300:1.039e+05 | conv 0.88 | x0_mse 0.0344 | 99.3s+16.3s 20.4GB
+[t+266s]   minit2i-b16 L=None pgd20 ids 477805..262938: loss 10:4516 20:7340 | conv 0.00 | x0_mse 0.002223 | 3.3s+14.0s 19.5GB
+[t+267s] done: /vol/results/calibration/exp5-attack-convergence/20261204_051856/summary.csv
+[t+269s]   b16 L=4 apgd300x2 ids 107554..219440: loss 10:4.562e+04 20:8.331e+04 50:1.295e+05 100:1.509e+05 200:1.607e+05 300:1.634e+05 | conv 0.81 | x0_mse 0.05366 | 196.1s+59.4s 27.5GB
+[t+279s] /usr/local/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+[t+279s]   warnings.warn(
+[t+287s]   b16 L=1 pgd20 ids 477805..262938: loss 10:4609 20:8563 | conv 0.00 | x0_mse 0.002626 | 3.5s+15.3s 23.9GB
+[t+288s] /repo/logger.py:113: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+[t+288s]   g.reset_index().to_csv(out, index=False)
+[t+288s] done: /vol/results/calibration/exp5-attack-convergence/20261204_051856/summary.csv
+[t+333s]   b16 L=4 pgd20 ids 107554..219440: loss 10:6535 20:1.333e+04 | conv 0.00 | x0_mse 0.004452 | 6.7s+58.0s 31.8GB
+[t+366s]   b16 L=6 apgd300x2 ids 107554..219440: loss 10:3.174e+04 20:5.875e+04 50:1.033e+05 100:1.362e+05 200:1.491e+05 300:1.524e+05 | conv 0.69 | x0_mse 0.05027 | 261.4s+88.8s 36.2GB
+[t+462s]   b16 L=6 pgd20 ids 107554..219440: loss 10:5708 20:9848 | conv 0.00 | x0_mse 0.003299 | 8.9s+86.8s 40.5GB
+[t+585s]   b16 L=4 apgd300x2 ids 477805..262938: loss 10:2.507e+04 20:5.56e+04 50:9.148e+04 100:1.052e+05 200:1.303e+05 300:1.492e+05 | conv 0.62 | x0_mse 0.04903 | 192.8s+59.1s 27.6GB
+[t+650s]   b16 L=4 pgd20 ids 477805..262938: loss 10:4991 20:7985 | conv 0.00 | x0_mse 0.002564 | 6.6s+58.0s 31.8GB
+[t+651s] /repo/logger.py:113: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+[t+651s]   g.reset_index().to_csv(out, index=False)
+[t+651s] done: /vol/results/calibration/exp5-attack-convergence/20261204_051856/summary.csv
+[t+808s]   b16 L=6 apgd300x2 ids 477805..262938: loss 10:2.618e+04 20:5.081e+04 50:8.864e+04 100:1.086e+05 200:1.258e+05 300:1.399e+05 | conv 0.62 | x0_mse 0.04632 | 258.0s+88.3s 36.3GB
+[t+904s]   b16 L=6 pgd20 ids 477805..262938: loss 10:5042 20:8469 | conv 0.00 | x0_mse 0.002786 | 8.9s+87.2s 40.5GB
+[t+905s] /repo/logger.py:113: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+[t+905s]   g.reset_index().to_csv(out, index=False)
+[t+905s] done: /vol/results/calibration/exp5-attack-convergence/20261204_051859/summary.csv
+[t+10s] run dir /vol/results/calibration2/exp5-attack-convergence/20261204_053732_147e5f (0 rows already logged) | b16 L=[1] t=0.5 eps=4/255 attacks=['apgd300x2', 'pgd20'] ids [107554]..[262938] (32)
+[t+9s] run dir /vol/results/calibration2/exp5-attack-convergence/20261204_053732_787565 (0 rows already logged) | minit2i-b16 L=[None] t=0.5 eps=4/255 attacks=['apgd300x2', 'pgd20'] ids [107554]..[262938] (32)
+[t+104s] /usr/local/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+[t+104s]   warnings.warn(
+[t+110s] /usr/local/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+[t+110s]   warnings.warn(
+[t+120s]   minit2i-b16 L=None apgd300x2 ids 107554..219440: loss 10:1.955e+04 20:3.651e+04 50:6.573e+04 100:7.226e+04 200:7.567e+04 300:7.716e+04 | conv 0.88 | x0_mse 0.02586 | 93.6s+16.9s 19.5GB
+[t+125s]   b16 L=1 apgd300x2 ids 107554..219440: loss 10:3.473e+04 20:9.238e+04 50:1.269e+05 100:1.339e+05 200:1.39e+05 300:1.396e+05 | conv 0.94 | x0_mse 0.04599 | 98.0s+16.5s 20.4GB
+[t+137s]   minit2i-b16 L=None pgd20 ids 107554..219440: loss 10:5581 20:9850 | conv 0.00 | x0_mse 0.003442 | 3.2s+14.0s 19.5GB
+[t+144s]   b16 L=1 pgd20 ids 107554..219440: loss 10:5411 20:9367 | conv 0.00 | x0_mse 0.00301 | 3.4s+15.2s 23.9GB
+[t+243s]   minit2i-b16 L=None apgd300x2 ids 477805..262938: loss 10:2.326e+04 20:4.114e+04 50:5.75e+04 100:6.199e+04 200:6.477e+04 300:6.493e+04 | conv 1.00 | x0_mse 0.02227 | 91.4s+14.4s 19.5GB
+[t+257s]   b16 L=1 apgd300x2 ids 477805..262938: loss 10:3.004e+04 20:5.833e+04 50:7.369e+04 100:8.137e+04 200:9.144e+04 300:9.585e+04 | conv 0.94 | x0_mse 0.03161 | 96.7s+16.1s 20.4GB
+[t+260s]   minit2i-b16 L=None pgd20 ids 477805..262938: loss 10:4486 20:7317 | conv 0.00 | x0_mse 0.002209 | 3.2s+14.1s 19.5GB
+[t+261s] done: /vol/results/calibration2/exp5-attack-convergence/20261204_053732_787565/summary.csv
+[t+275s]   b16 L=1 pgd20 ids 477805..262938: loss 10:4619 20:8628 | conv 0.00 | x0_mse 0.002657 | 3.4s+15.2s 23.9GB
+[t+276s] /repo/logger.py:117: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+[t+276s]   g.reset_index().to_csv(out, index=False)
+[t+276s] done: /vol/results/calibration2/exp5-attack-convergence/20261204_053732_147e5f/summary.csv
+[t+9s] run dir /vol/results/exp5-attack-convergence/20261204_060449_62baae (0 rows already logged) | minit2i-b16 L=[None] t=0.5 eps=4/255 attacks=['apgd200'] ids [107554]..[26926] (200)
+[t+9s] run dir /vol/results/exp5-attack-convergence/20261204_060450_252d45 (0 rows already logged) | minit2i-b16 L=[None] t=0.5 eps=4/255 attacks=['apgd200'] ids [263403]..[359677] (800)
+[t+13s] run dir /vol/results/exp5-attack-convergence/20261204_060451_e21c69 (0 rows already logged) | b16 L=[1] t=0.5 eps=4/255 attacks=['apgd200'] ids [107554]..[26926] (200)
+[t+14s] run dir /vol/results/exp5-attack-convergence/20261204_060453_5b0367 (0 rows already logged) | b16 L=[1] t=0.5 eps=4/255 attacks=['apgd200'] ids [263403]..[359677] (800)
+[t+12s] run dir /vol/results/exp5-attack-convergence/20261204_060455_d0f5ca (0 rows already logged) | b16 L=[4] t=0.5 eps=4/255 attacks=['apgd200'] ids [263403]..[379476] (400)
+[t+13s] run dir /vol/results/exp5-attack-convergence/20261204_060456_0a2411 (0 rows already logged) | b16 L=[4] t=0.5 eps=4/255 attacks=['apgd200'] ids [107554]..[26926] (200)
+[t+13s] run dir /vol/results/exp5-attack-convergence/20261204_060457_a213c6 (0 rows already logged) | b16 L=[4] t=0.5 eps=4/255 attacks=['apgd200'] ids [18737]..[359677] (400)

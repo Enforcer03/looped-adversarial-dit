@@ -1,0 +1,26 @@
+{
+ "job": {
+  "name": "warmup",
+  "id": "fc-01M92HZT0RR9ZWS753PT50QPZV",
+  "gpu": "T4",
+  "cpu": 2.0,
+  "mem_gb": 12,
+  "max_minutes": 30.0,
+  "argv": [
+   "models.py",
+   "--download",
+   "b16"
+  ],
+  "LADV_GIT_SHA": "a7e0ff74d7a98bf2e0b42f706676d1d01446f2de",
+  "LADV_GIT_BRANCH": "exp6-elastic-strong",
+  "LADV_GIT_DIRTY": "False",
+  "LADV_MAX_MINUTES": "30.0",
+  "submitted": "2026-12-05 13:04:08"
+ },
+ "result": {
+  "rc": 0,
+  "wall_s": 26.047382593154907,
+  "device": "Tesla T4",
+  "tail": "cached b16: 258.1M params, /vol/hf/hub/models--sensenova--Looped-DiT-B16/snapshots/7436a1994bc9d0d8d176525d0dad2be458fbe4df/looped-dit-b16.pt (14s)\n"
+ }
+}

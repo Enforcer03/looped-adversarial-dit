@@ -1,0 +1,41 @@
+{
+ "job": {
+  "name": "smoke-b32",
+  "id": "fc-01M8YMJDJZ95DF1JR52VS84NMG",
+  "gpu": "H100",
+  "cpu": 2,
+  "mem_gb": 12,
+  "max_minutes": 30,
+  "argv": [
+   "exp5_convergence.py",
+   "--model",
+   "b32",
+   "--loops",
+   "1,4",
+   "--attacks",
+   "apgd20,pgd20",
+   "--checkpoints",
+   "10,20",
+   "--transfer-to",
+   "1,4,6",
+   "--diagnostics",
+   "--ids",
+   "0:16",
+   "--bs",
+   "16",
+   "--out",
+   "/vol/results/smoke"
+  ],
+  "LADV_GIT_SHA": "f0c28fa3eb3231c44da02121412fcab1cef58f39",
+  "LADV_GIT_BRANCH": "exp5-attack-convergence",
+  "LADV_GIT_DIRTY": "False",
+  "LADV_MAX_MINUTES": "30",
+  "submitted": "2026-12-04 00:32:18"
+ },
+ "result": {
+  "rc": 0,
+  "wall_s": 85.53812384605408,
+  "device": "NVIDIA H100 80GB HBM3",
+  "tail": "run dir /vol/results/smoke/exp5-attack-convergence/20261203_190238 (0 rows already logged) | b32 L=[1, 4] t=0.5 eps=4/255 attacks=['apgd20', 'pgd20'] ids [107554]..[219440] (16)\n/usr/local/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n  warnings.warn(\n  b32 L=1 apgd20 ids 107554..219440: loss 10:3.821e+04 20:5.25e+04 | conv 0.38 | x0_mse 0.01773 | 4.6s+6.1s 7.1GB\n  b32 L=1 pgd20 ids 107554..219440: loss 10:5790 20:1.299e+04 | conv 0.06 | x0_mse 0.004026 | 1.8s+5.3s 8.2GB\n  b32 L=4 apgd20 ids 107554..219440: loss 10:3.235e+04 20:4.117e+04 | conv 0.19 | x0_mse 0.01397 | 3.6s+19.6s 13.9GB\n  b32 L=4 pgd20 ids 107554..219440: loss 10:6492 20:1.446e+04 | conv 0.00 | x0_mse 0.004816 | 3.2s+19.6s 13.7GB\n/repo/logger.py:113: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`\n  g.reset_index().to_csv(out, index=False)\ndone: /vol/results/smoke/exp5-attack-convergence/20261203_190238/summary.csv\n"
+ }
+}
