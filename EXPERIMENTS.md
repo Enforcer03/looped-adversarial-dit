@@ -578,3 +578,40 @@ Peak VRAM: exp5 20–36 GB at bs 16; exp6 ≈ 49 GB for x̂ objectives at bs 8, 
 - Replication on a second looped checkpoint (B/32).
 - exp6: stealth λ ∈ (1, 10); other pairs (2-4, 3-4); an independent scorer for `e2e_clip`; longer x̂ attacks.
 - Commit the exp6 re-evaluation script `exp6_reeval_eps8.py`.
+
+---
+
+## 13. Data availability (checked 2026-12-05 against `origin/main`)
+
+**Per-image rows: complete for every experiment.** Each experiment uses the same 200 COCO images (exp5 adds ids
+200–999), and its `sample_id`s equal the first 200 ids of `coco2000.pt`. No row has a non-finite metric.
+
+| Exp | Rows | Cells × images | Per-image fields |
+|---|---:|---|---|
+| 1 | 10,800 (`full` + `one-config` jsonl) | 54 × 200 | `x0_mse`, `vel_mse`, `trivial_mse`, `vel_cos_sim`, γ, spectral norms, loss, norms |
+| 2 | 1,200 | 6 × 200 | LPIPS, PSNR, CLIP, `input_psnr`, `rec_lpips`, loss |
+| 3 | 4,800 (25-step) + 4,800 (50-step) | 24 pairs × 200 each | `x0_mse`, `vel_mse`, LPIPS, PSNR, CLIP |
+| 4 | 200 | 1 × 200 | LPIPS / PSNR / CLIP for adv, clean and random; `div_vel` adv and clean |
+| 5 | 26,000 | 4 arms × 1000 × 5 checkpoints + 6,000 transfer | see §6 |
+| 6 | 1,700 raw | main cells 200, pilot-only cells 20 | see §7 |
+
+Post hoc analyses (statistics, paired tests, cross-experiment pairing by `sample_id`, bootstraps) need nothing beyond
+the repo. exp1 also has per-layer γ, per-pass spectral norms and the PGD trace for every cell and image
+(`tensors/gamma_parts/`).
+
+**Saved perturbations (δ), needed for new measurements on the same attacks:**
+
+| Exp | δ saved | Where |
+|---|---|---|
+| 1 | t = 0.5, ε = 4 only: L1, L2, L3, L4, L6, MiniT2I × 200 (1,800 fp16 files; all finite, all within 2ε) | repo, `results/exp1/*/tensors/deltas/` |
+| 2, 3, 4 | none (the scripts did not save δ); exp2 and exp4 have PNG grids for the 20 `qual_ids` | re-running the attack is the only way |
+| 5 | step-200 δ for every arm and image: L1, L4, L6, MiniT2I × 1000 (4,000 fp16 files, ≈6 GB) | vedumrajkar volume; backup on Google Drive (below) |
+| 6 | 20 `qual_ids` only (`--save-deltas qual`), plus PNG grids | divo12 volume only (collaborator) |
+
+**Backups outside Modal.** Google Drive folder `looped-adversarial-robustness-backup/` (owner's account):
+`data/coco2000.pt` (sha256 `e91db1a44a7ce6e1f2c158d3d67bb6f6b7e570b88c1f0303c830dcaa0c349218`) and
+`exp5-attack-convergence/<run>/tensors/deltas/`, the same layout as the volume. Per-file sha256 values are in
+`results/exp5-attack-convergence/deltas_sha256.txt`.
+
+**Only the collaborator can supply:** `exp6_reeval_eps8.py` (§9); the exp6 qualitative δ and PNGs on divo12; job logs
+or return records for `jobs.json` (exp1–4) and `jobs.divo12.json` (exp6).

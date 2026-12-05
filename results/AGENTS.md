@@ -201,6 +201,6 @@ Names that correspond to folders here: `exp1-spectral` and `exp1-depth` both wro
 - PNG renders for experiment 1 and experiment 3.
 - δ tensors for experiment 1 at any point other than t = 0.5, ε = 4.
 - Loop counts other than L = 4 for experiment 2, and ε other than 4 for experiments 3 and 4.
-- Experiment 5 δ tensors, including those of the smoke and calibration runs (on the vedumrajkar volume, see Experiment 5).
+- Experiment 5 δ tensors, including those of the smoke and calibration runs (on the vedumrajkar volume, see Experiment 5). The 4,000 main-run step-200 δs are also backed up on the owner's Google Drive under `looped-adversarial-robustness-backup/` (same layout as the volume, with `data/coco2000.pt`); sha256 per file in `exp5-attack-convergence/deltas_sha256.txt`.
 - Console logs of the exp1–4 and divo12 exp6 jobs (collaborator's accounts), and full console logs of the exp5 jobs (expired on Modal; `logs/vedumrajkar/calls/` has each job's last 30 lines).
 - Experiment 6 δ tensors (`tensors/deltas/*.pt`) and qualitative `.png` grids (on the `divo12` Modal volume under `results/exp6-elastic-strong/`).
