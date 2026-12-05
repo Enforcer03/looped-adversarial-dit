@@ -22,7 +22,7 @@ results/
     steps-50/        all 200 images at 50 SDEdit steps
   exp4/              all 200 images
   exp5-attack-convergence/   11 shard runs, 4 arms x 1000 images (coco2000 positions 0-999); analysis/
-  exp6-elastic-strong/       8 run dirs (pilot, eps=8 re-eval, 4 e6-main shards, 2 e6-e2e shards); analysis/
+  exp6-elastic-strong/       11 run dirs (pilot, eps=8 re-eval, 4 e6-main shards, 5 e6-e2e shards); analysis/
   jobs.vedumrajkar.json      Modal calls for exp5 and later on the vedumrajkar account
   jobs.divo12.json           Modal calls for exp6 on the divo12 account
   bench/                     (volume only) GPU throughput probe used to choose H100 at bs 16
@@ -177,8 +177,11 @@ Row identity is `KEY_V2` (`sample_id, model_name, loops_src, loops_tgt, eps, t, 
 | `20261204_124703_136f38` | `e6-main-150-200` | 300 | 50 | `ids 150:200`, `eps = 4, 8`, `div_x0`, `stealth_x0_lam10`, `wb_x0` (`apgd100`). |
 | `20261204_124753_b05614` | `e6-e2e-0-100` | 84 | 84 | `ids 0:100` partial, `eps = 8`, `e2e_clip` (`apgd50`, `K = 5`). |
 | `20261204_124757_79b414` | `e6-e2e-100-200` | 60 | 60 | `ids 100:200` partial, `eps = 8`, `e2e_clip` (`apgd50`, `K = 5`). |
+| `20261205_073909_e4d894` | `e6-e2e-84-100` | 16 | 16 | `ids 84:100` (top-up), `eps = 8`, `e2e_clip` (`apgd50`, `K = 5`); enforcer03 account, commit `a7e0ff7`. |
+| `20261205_080025_397846` | `e6-e2e-180-200` | 20 | 20 | `ids 180:200` (top-up), same settings; enforcer03. |
+| `20261205_081614_1213b4` | `e6-e2e-160-180` | 20 | 20 | `ids 160:180` (top-up), same settings; enforcer03. |
 
-Resulting counts per cell after chronological `KEY_V2` dedupe (`keep="last"`): `div_x0`, `stealth_x0_lam10`, `wb_x0` at `eps = 4, 8` have `n = 200`; `e2e_clip` at `eps = 8` has `n = 144`; pilot-only cells (`stealth_x0_lam1` at `eps = 4, 8`, `e2e_clip` at `eps = 4`) have `n = 20`. Per-batch attack traces (`tensors/traces/*.npz`) and `qualitative/index.csv` are committed; `.pt` deltas (`--save-deltas qual`) and qualitative `.png` grids remain on the `divo12` Modal volume.
+Resulting counts per cell after chronological `KEY_V2` dedupe (`keep="last"`): `div_x0`, `stealth_x0_lam10`, `wb_x0` at `eps = 4, 8` have `n = 200`; `e2e_clip` at `eps = 8` has `n = 200` (144 from the divo12 shards + 56 top-up rows from enforcer03, no overlap); pilot-only cells (`stealth_x0_lam1` at `eps = 4, 8`, `e2e_clip` at `eps = 4`) have `n = 20`. Per-batch attack traces (`tensors/traces/*.npz`) and `qualitative/index.csv` are committed; `.pt` deltas (`--save-deltas qual`) and qualitative `.png` grids remain on the `divo12` Modal volume (top-up runs: on the `enforcer03` volume).
 
 ## jobs.json
 

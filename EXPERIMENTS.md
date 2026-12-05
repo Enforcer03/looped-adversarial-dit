@@ -49,7 +49,7 @@ collaborator are in `results/analysis/exp{1..4}.md`; their numbers were all re-d
 | 3 | Do attacks transfer across L? | sign-PGD 20 | 200 × 24 pairs | Weak attack; shape confirmed by exp5 | White-box diagonal is the strongest cell; partial transfer in both directions. |
 | 4 | Can one δ split L = 1 from L = 4? | sign-PGD 20 on v¹ − v⁴ | 200 | Superseded by exp6 | +0.040 LPIPS over the clean gap of 0.216; random control does nothing. |
 | 5 | Do the orderings survive a converged attack? | APGD 200 | 1000 × 4 arms | **Main result** | Looped is 51–74% more vulnerable than stacked; L4/L6 are +13–15% over L1 and tie each other; per-pass gain is ≈1.02. |
-| 6 | Can a strong image-space attack split the exits, stealthily? | APGD 100 (x̂ objectives), APGD 50 (e2e) | 200 (e2e: 144 of 200) | x̂ objectives done; **e2e incomplete**; stealth only at two λ | Split reaches +0.128 LPIPS at ε = 8, only +0.023 beyond a plain white-box attack; stealth fails. |
+| 6 | Can a strong image-space attack split the exits, stealthily? | APGD 100 (x̂ objectives), APGD 50 (e2e) | 200 | done; stealth only at two λ | Split reaches +0.128 LPIPS at ε = 8, only +0.023 beyond a plain white-box attack; stealth fails. |
 
 ---
 
@@ -426,22 +426,22 @@ both exits from one forward:
 Evaluation: 50-step CFG-6 SDEdit from t0 = 0.5 for both exits under clean, adversarial and random ±2ε inputs.
 `delta_ab` = LPIPS(R¹(adv), R⁴(adv)) − LPIPS(R¹(clean), R⁴(clean)); "self" = each exit's adv edit vs its own clean
 edit. H100, bf16 autocast, bs 8 (x̂ objectives), 1 image at a time (e2e); commit `e65d447` (pilot attacks: `cbb3b81`); run by the
-collaborator on the divo12 account, 2026-12-04.
+collaborator on the divo12 account, 2026-12-04. The last 56 `e2e_clip` ε = 8 images were run on the enforcer03 account on
+2026-12-05 with the same code and command (commit `a7e0ff7`, clean tree; its exp6 code is identical to `e65d447`).
 
-**Data.** 8 run directories in `results/exp6-elastic-strong/`, combined by `exp6_analysis.py` (chronological
+**Data.** 11 run directories in `results/exp6-elastic-strong/`, combined by `exp6_analysis.py` (chronological
 `KEY_V2` dedupe, keep last) into `analysis/analysis_elastic.csv` and `analysis/baseline.csv`; regenerating them
-gives no diff. 1,644 rows, all finite, all within the L∞ bound and the pixel box. Cells: `div_x0`,
-`stealth_x0_lam10`, `wb_x0` at ε 4 and 8 on ids 0–199 (n = 200); `e2e_clip` at ε 8 on 144 of 200 ids (see
+gives no diff. 1,700 rows, all finite, all within the L∞ bound and the pixel box. Cells: `div_x0`,
+`stealth_x0_lam10`, `wb_x0` at ε 4 and 8 on ids 0–199 (n = 200); `e2e_clip` at ε 8 on ids 0–199 (n = 200, see
 below); pilot-only cells on the 20 qualitative ids: `stealth_x0_lam1` at ε 4 and 8, `e2e_clip` at ε 4.
 
-**`e2e_clip` at ε = 8 is incomplete: 144 of 200 images.** Two shards (`e6-e2e-0-100`, `e6-e2e-100-200`, 150-minute
-limit each) stopped on their time guard after about 123 minutes of logged work. The attack took 84.5 s/image in the
-first shard and 117.9 s/image in the second (evaluation about 4 s/image). Done: dataset positions 0–83 and 100–159.
-**Missing: positions 84–99 and 160–199 (56 images).** The 144 are not a random subset. On them, `div_x0` at ε = 8
-has delta_ab 0.136, against 0.108 on the 56 missing images (z 1.8; `wb_x0`: 0.108 vs 0.099, z 0.6). So comparisons of
-e2e_clip with the n = 200 cells should be made on the same 144 ids. On those ids, delta_ab is div_x0 0.136,
-wb_x0 0.108, e2e_clip 0.051. `baseline.csv` is already paired on the 144. Finishing the 56 needs about 93 H100-minutes,
-roughly $6–7 by the `submit.py` rate, which ran about 18% under Modal's bill in exp5, so budget about $8 (`--ids 84:100`, `160:180`, `180:200` as three shards).
+**`e2e_clip` at ε = 8 was completed in two stages.** The collaborator's two shards (`e6-e2e-0-100`, `e6-e2e-100-200`,
+150-minute limit each) stopped on their time guard after 144 images (dataset positions 0–83 and 100–159; attack 84.5
+and 117.9 s/image). The missing 56 (positions 84–99 and 160–199) were run on 2026-12-05 as three H100 shards
+(`--ids 84:100`, `160:180`, `180:200`; attack 100–104 s/image; run dirs `20261205_*`). The two stages agree: delta_ab
+0.0514 (sem 0.0041) on the first 144 and 0.0498 (0.0090) on the 56. The 56 are easier images for the x̂ attacks
+(`div_x0` ε = 8 delta_ab 0.108 vs 0.136 on the 144, z 1.8; `wb_x0` 0.099 vs 0.108), so the n = 200 cell is the right
+comparison; all ε = 8 cells now share the same 200 ids.
 The pilot's original ε = 8 evaluations were made with a bug (§9) and are superseded by a re-evaluation of the same
 saved δs.
 
@@ -460,10 +460,10 @@ Clean L1-vs-L4 disagreement (no attack, ids 0–199): LPIPS 0.2157, CLIP 0.9262,
 | stealth λ=1 | 4 | 20 | +0.0716 (0.0195) | +0.0693 | 0.350 | 0.901 | 0.248 | 0.125 | 0.250 |
 | stealth λ=1 | 8 | 20 | +0.1445 (0.0269) | +0.1409 | 0.650 | 0.888 | 0.442 | 0.236 | 0.000 |
 | e2e_clip | 4 | 20 | +0.0310 (0.0069) | +0.0287 | 0.000 | 0.722 | 0.119 | 0.111 | 0.000 |
-| e2e_clip | 8 | 144 | +0.0514 (0.0041) | +0.0500 | 0.146 | 0.582 | 0.196 | 0.186 | 0.000 |
+| e2e_clip | 8 | 200 | +0.0510 (0.0039) | +0.0497 | 0.135 | 0.569 | 0.197 | 0.194 | 0.000 |
 
-Pre-registered stealth criterion (L1 self LPIPS > 0.2 and L4 self LPIPS < 0.05) is met on 0–1.4% of images in
-every cell (div_x0 ε 4: 0.5%; e2e_clip ε 8: 1.4%; all others 0%). For e2e_clip at ε = 8: CLIP(R¹, R⁴) adv − random = −0.347 (sem 0.013), CLIP < 0.85 on 93.8% of images.
+Pre-registered stealth criterion (L1 self LPIPS > 0.2 and L4 self LPIPS < 0.05) is met on 0–1.0% of images in
+every cell (div_x0 ε 4: 0.5%; e2e_clip ε 8: 1.0%; all others 0%). For e2e_clip at ε = 8: CLIP(R¹, R⁴) adv − random = −0.357 (sem 0.011), CLIP < 0.85 on 95.5% of images.
 
 Against the white-box baseline (paired, same ε, same ids; `analysis/baseline.csv`):
 
@@ -476,7 +476,7 @@ Against the white-box baseline (paired, same ε, same ids; `analysis/baseline.cs
 | stealth λ=1 | 4 | 20 | −0.0264 (0.0354) | 0.45 | +0.036 | −0.223 |
 | stealth λ=1 | 8 | 20 | +0.0519 (0.0226) | 0.70 | −0.222 | −0.502 |
 | e2e_clip | 4 | 20 | −0.0670 (0.0327) | 0.30 | −0.093 | −0.237 |
-| e2e_clip | 8 | 144 | −0.0564 (0.0073) | 0.24 | −0.400 | −0.503 |
+| e2e_clip | 8 | 200 | −0.0542 (0.0061) | 0.25 | −0.408 | −0.510 |
 
 ### Conclusions
 
@@ -492,8 +492,8 @@ Against the white-box baseline (paired, same ε, same ids; `analysis/baseline.cs
 4. **The exits are strongly coupled**: a white-box attack on L4 damages the L1 edit by 71% (ε = 4) and 86% (ε = 8) of
    its L4 damage, consistent with exp5's transfer.
 5. **The end-to-end CLIP attack is evaluated with the CLIP model it optimised against**, so its large CLIP drop
-   (0.58) is partly the attack fooling the metric. On LPIPS, which it does not optimise, it is weaker than `div_x0`
-   (+0.051 at ε = 8, against +0.136 for `div_x0` on the same 144 ids).
+   (0.57) is partly the attack fooling the metric. On LPIPS, which it does not optimise, it is weaker than `div_x0`
+   (+0.051 at ε = 8, against +0.128 for `div_x0` on the same 200 ids).
 6. **Edit-level damage under a strong attack is large**: the white-box L4 edit moves by LPIPS 0.273 (ε = 4) and
    0.704 (ε = 8), against exp2's 0.089 and 0.117 under the weak EoT attack.
 
@@ -559,6 +559,7 @@ e2e attack used 5 Euler steps inside the loss versus 50 in the evaluation.
 | exp1–4 | A100 40/80 GB, bs 4 | collaborator's account, 2026-11-30 | not recorded in the repo |
 | exp5 incl. data prep, benchmark, smoke, calibration | H100 (2 shards on H200), bs 16 | vedumrajkar, 2026-12-04 | $26.03 billed by Modal for the `looped-adv` app on Dec 3–4 (`modal billing report`); `infra/submit.py status` estimates $21.99 because it leaves out image builds, failed or cancelled jobs and container start-up |
 | exp6 | H100 | divo12, 2026-12-04 | not recorded in the repo (12 jobs in `jobs.divo12.json`) |
+| exp6 e2e top-up (56 images) + warmup | H100 (warmup T4) | enforcer03, 2026-12-05 | $7.60 metered by Modal for deployed apps on the account (covered by free credit); `submit.py status` estimates $6.68 (`jobs.enforcer03.json`). Dataset copied byte-for-byte from the vedumrajkar volume (sha256 `e91db1a4…`) |
 
 Peak VRAM: exp5 20–36 GB at bs 16; exp6 ≈ 49 GB for x̂ objectives at bs 8, ≈ 6 GB for e2e at 1 image.
 
@@ -570,6 +571,5 @@ Peak VRAM: exp5 20–36 GB at bs 16; exp6 ≈ 49 GB for x̂ objectives at bs 8, 
 - Edit-level (SDEdit) evaluation of the saved exp5 δs, to link `x0_mse` to edit damage; MiniT2I arm for edits.
 - Normalising vulnerability by each model's clean prediction error.
 - Replication on a second looped checkpoint (B/32).
-- exp6: finish `e2e_clip` ε = 8 on the 56 missing images (positions 84–99, 160–199; about $6–7); stealth
-  λ ∈ (1, 10); other pairs (2-4, 3-4); an independent scorer for `e2e_clip`; longer x̂ attacks.
+- exp6: stealth λ ∈ (1, 10); other pairs (2-4, 3-4); an independent scorer for `e2e_clip`; longer x̂ attacks.
 - Commit the exp6 re-evaluation script `exp6_reeval_eps8.py`.
